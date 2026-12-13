@@ -109,6 +109,7 @@ const Header: React.FC = () => {
             <NavLink href="/blog">blog</NavLink>
             <NavLink href="/sprint">sprint</NavLink>
             <NavLink href="/meetup">meetup</NavLink>
+            <NavLink href="/scitalks">scitalks</NavLink>
             <NavLink href="/training">training</NavLink>
             <NavLink href="/conference">conference</NavLink>
             <NavLink href="/project">project</NavLink>

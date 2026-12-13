@@ -3,7 +3,7 @@ import UpcomingEvents from "@/components/UpcomingEvents";
 import { Collection } from "@/utils/collection";
 
 const Home: React.FC = async () => {
-  const events = await new Collection(["sprint", "meetup"]).list();
+  const events = await new Collection(["sprint", "meetup", "scitalks"]).list();
 
   return (
     <>

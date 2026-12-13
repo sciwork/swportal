@@ -27,6 +27,9 @@ const Footer: React.FC = () => {
               <Link href="/meetup" className="block text-white no-underline">
                 meetup
               </Link>
+              <Link href="/scitalks" className="block text-white no-underline">
+                scitalks
+              </Link>
               <Link href="/sprint" className="block text-white no-underline">
                 sprint
               </Link>
