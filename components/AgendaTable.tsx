@@ -5,11 +5,23 @@ type AgendaTableRowProps = {
 
 const AgendaTableRow = ({ time, children }: AgendaTableRowProps) => {
   return (
-    <div className="flex flex-col gap-4 lg:flex-row">
-      <div className="border-2 border-none px-4 text-center text-gray-500 lg:w-40 lg:py-4">
+    // swmailer still identifies rows by these flex-direction classes.
+    <div
+      data-agenda-row
+      className="grid grid-cols-[7.5rem_minmax(0,1fr)] flex-col gap-2 border-b border-neutral-200 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4 lg:flex-row"
+    >
+      <div
+        data-agenda-time
+        className="font-mono text-xs tabular-nums leading-6 text-neutral-600 sm:text-sm"
+      >
         {time}
       </div>
-      <div className="flex flex-1 flex-col gap-6 lg:flex-row">{children}</div>
+      <div
+        data-agenda-session
+        className="grid min-w-0 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]"
+      >
+        {children}
+      </div>
     </div>
   );
 };
@@ -21,9 +33,13 @@ type AgendaTableTopicProps = {
 
 const AgendaTableTopic = ({ title, children }: AgendaTableTopicProps) => {
   return (
-    <div className="flex-1 rounded-xl border-2 border-zinc-100 p-4">
-      <div className="text-center font-semibold">{title}</div>
-      {children && <div>{children}</div>}
+    <div className="min-w-0">
+      <div className="text-base font-medium leading-6 text-neutral-950">
+        {title}
+      </div>
+      {children && (
+        <div className="text-sm leading-6 text-neutral-600">{children}</div>
+      )}
     </div>
   );
 };
@@ -33,7 +49,7 @@ type AgendaTableProps = {
 };
 
 const AgendaTable = ({ children }: AgendaTableProps) => {
-  return <div className="space-y-6">{children}</div>;
+  return <div className="my-6 border-t border-neutral-300">{children}</div>;
 };
 
 AgendaTable.Row = AgendaTableRow;

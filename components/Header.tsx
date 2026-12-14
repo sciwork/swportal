@@ -1,125 +1,122 @@
 "use client";
 
-import clsx from "clsx";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { faDiscord } from "@fortawesome/free-brands-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Banner from "@/components/Banner";
-import NavLink from "@/components/NavLink";
-import { isDesktop } from "@/utils/device";
-import iconImg from "@/assets/android-chrome-192x192.webp";
+import ExternalLink from "@/components/ExternalLink";
+import icon from "@/assets/android-chrome-192x192.webp";
 
-const isHeaderOverBanner = () => {
-  const headerEl = document.getElementById("header");
-
-  if (!headerEl) return false;
-
-  return window.scrollY >= headerEl.offsetHeight;
+const links = {
+  events: "Events",
+  project: "Projects",
+  blog: "Blog",
+  about: "About",
 };
 
-const MenuButton = ({
-  className,
-  onClick,
-  opened,
-}: {
-  className?: string;
-  onClick: () => void;
-  opened: boolean;
-}) => {
-  return (
-    <button
-      className={clsx(
-        "flex items-center p-1 text-white hover:text-red-800",
-        className,
-      )}
-      onClick={onClick}
-    >
-      <div className={clsx("nav_icon w-6", { open: opened })}>
-        <span className="bar block rounded bg-white duration-200 ease-in-out" />
-        <span className="bar block rounded bg-white duration-200 ease-in-out" />
-        <span className="bar block rounded bg-white duration-200 ease-in-out" />
-      </div>
-    </button>
-  );
-};
-
-const Header: React.FC = () => {
-  const [opened, setOpened] = useState(false);
-  const [showDarkBackground, setShowDarkBackground] = useState(false);
-
-  const onToggleMenu = () => {
-    if (isDesktop()) return;
-
-    setOpened(!opened);
-  };
-  const onNavLinkClick = (e: React.MouseEvent) => {
-    const el = e.target as HTMLAnchorElement;
-    if (!el.href) return;
-
-    onToggleMenu();
-  };
-
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const handleScroll = () => {
-      setShowDarkBackground(isHeaderOverBanner());
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
     };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
-
+  useEffect(() => {
+    if (!open || !menuButtonRef.current?.getClientRects().length) return;
+    navRef.current?.querySelector("a")?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        if (menuButtonRef.current?.getClientRects().length) {
+          menuButtonRef.current.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+  const pathname = usePathname();
+  const section = pathname.split("/")[1];
+  const current = [
+    "sprint",
+    "meetup",
+    "scitalks",
+    "conference",
+    "training",
+  ].includes(section)
+    ? "events"
+    : section;
   return (
-    <header>
-      <nav
-        className={clsx(
-          "fixed top-0 z-30 w-full transition duration-300 ease-in-out",
-          {
-            "bg-black": showDarkBackground || opened,
-            "bg-transparent": !showDarkBackground && !opened,
-          },
-        )}
-      >
-        <div className="flex flex-wrap items-center justify-between px-5 py-2">
-          <div id="header" className="flex h-12 flex-grow lg:h-20">
-            <div className="hidden items-center gap-2 md:flex">
-              <Image
-                className="mb-1 aspect-square w-10"
-                src={iconImg}
-                alt="sciwork icon"
-              />
-              <div className="text-bold font-yk text-5xl text-white">
-                sciwork
-              </div>
-            </div>
-          </div>
-          <MenuButton
-            className="block lg:hidden"
-            onClick={onToggleMenu}
-            opened={opened}
-          />
-          <div
-            className={clsx(
-              "h-screen w-full flex-col lg:flex lg:h-auto lg:w-auto lg:flex-row",
-              { hidden: !opened, flex: opened },
-            )}
-            onClick={onNavLinkClick}
+    <>
+      <header className="sticky top-0 z-30 border-b border-white/15 bg-black text-white">
+        <div className="shell flex h-16 items-center justify-between md:h-20">
+          <Link
+            onClick={() => setOpen(false)}
+            href="/"
+            className="flex items-center gap-2 font-yk text-3xl font-medium text-white no-underline sm:text-4xl"
           >
-            <hr className="mt-4 border-b border-gray-100 py-0 opacity-25" />
-            <NavLink href="/">home</NavLink>
-            <NavLink href="/blog">blog</NavLink>
-            <NavLink href="/sprint">sprint</NavLink>
-            <NavLink href="/meetup">meetup</NavLink>
-            <NavLink href="/scitalks">scitalks</NavLink>
-            <NavLink href="/training">training</NavLink>
-            <NavLink href="/conference">conference</NavLink>
-            <NavLink href="/project">project</NavLink>
-            <NavLink href="/about">about</NavLink>
+            <Image src={icon} alt="" className="size-9" />
+            sciwork
+          </Link>
+          <nav
+            id="navigation"
+            ref={navRef}
+            className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-neutral-800 bg-black px-6 py-2 md:static md:flex md:flex-row md:gap-9 md:border-0 md:p-0`}
+          >
+            {Object.entries(links).map(([key, label]) => (
+              <Link
+                key={key}
+                href={`/${key}`}
+                onClick={() => setOpen(false)}
+                aria-current={current === key ? "location" : undefined}
+                className="flex min-h-14 items-center border-b border-neutral-800 font-mono text-lg font-medium text-neutral-200 no-underline last:border-0 hover:text-white aria-[current]:text-red-400 md:min-h-0 md:border-0 md:text-sm"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-1 text-xl">
+            <ExternalLink
+              href="https://discord.gg/6MAkFrD"
+              className="inline-flex min-h-11 items-center whitespace-nowrap font-mono text-xs font-medium text-white no-underline sm:text-sm"
+            >
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5865F2] px-2 transition-colors hover:bg-indigo-600 sm:gap-2 sm:px-3">
+                <FontAwesomeIcon icon={faDiscord} className="text-sm" /> Join us
+              </span>
+            </ExternalLink>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-controls="navigation"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+              className="flex size-11 shrink-0 items-center justify-center md:hidden"
+            >
+              <span aria-hidden="true" className="relative block h-5 w-5">
+                <span
+                  className={`absolute left-0 top-1/2 block h-0.5 w-5 bg-white motion-safe:transition-transform motion-safe:duration-200 ${open ? "-translate-y-1/2 rotate-45" : "-translate-y-2"}`}
+                />
+                <span
+                  className={`absolute left-0 top-1/2 block h-0.5 w-5 -translate-y-1/2 bg-white motion-safe:transition-transform motion-safe:duration-200 ${open ? "scale-x-0" : ""}`}
+                />
+                <span
+                  className={`absolute left-0 top-1/2 block h-0.5 w-5 bg-white motion-safe:transition-transform motion-safe:duration-200 ${open ? "-translate-y-1/2 -rotate-45" : "translate-y-1"}`}
+                />
+              </span>
+            </button>
           </div>
         </div>
-      </nav>
-      <Banner />
-    </header>
+      </header>
+      {pathname === "/" && <Banner />}
+    </>
   );
-};
-
-export default Header;
+}

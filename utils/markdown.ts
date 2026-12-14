@@ -29,6 +29,8 @@ export type FrontmatterType = {
   description?: string;
   location?: string;
   eventTime?: string;
+  eventDate?: string;
+  endDate?: string;
 };
 
 export const read = async (filePath: string) => {

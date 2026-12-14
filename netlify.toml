@@ -5,3 +5,28 @@ command = "env SITEURL=$DEPLOY_PRIME_URL make deploy"
 
 [context.production]
 command = "env SITEURL=$URL make deploy"
+
+[[redirects]]
+from = "/sprint"
+to = "/events?type=sprint"
+status = 301
+
+[[redirects]]
+from = "/meetup"
+to = "/events?type=meetup"
+status = 301
+
+[[redirects]]
+from = "/scitalks"
+to = "/events?type=scitalks"
+status = 301
+
+[[redirects]]
+from = "/training"
+to = "/events?type=training"
+status = 301
+
+[[redirects]]
+from = "/conference"
+to = "/events?type=conference"
+status = 301
