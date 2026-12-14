@@ -46,6 +46,27 @@ To generate static html files for the site, run:
 
 The generated files will be in the ``output/`` directory.
 
+Run ``pnpm test`` for unit tests. Run ``pnpm test:integration`` to rebuild the
+static site and verify the exported agenda compatibility with swmailer.
+
+Cookie consent deployment
+=========================
+
+The cookie banner stays hidden until the production Netlify snippet loads
+``/ga-destroyer.js``. After deploying the code, replace both the CookieYes
+snippet and the existing Google Analytics snippet with this one synchronous
+snippet:
+
+.. code-block:: html
+
+  <script src="/ga-destroyer.js"></script>
+
+Do not keep a separate GA or Google Tag Manager snippet: it could send requests
+before consent. The script loads GA measurement ID ``YOUR_GA_MEASUREMENT_ID`` only on
+page loads after the visitor accepts. Verify first-visit, accept, and reject
+behavior in production before cancelling CookieYes. Deploy previews and local
+development do not show the banner unless the snippet is explicitly injected.
+
 Branch convention
 =================
 
