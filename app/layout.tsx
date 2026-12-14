@@ -1,12 +1,22 @@
 import clsx from "clsx";
 import type { Viewport } from "next";
-import { Inter, Yanone_Kaffeesatz } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Yanone_Kaffeesatz } from "next/font/google";
+import { config } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
 import Container from "@/components/Container";
+import CookieBanner from "@/components/CookieBanner";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import "./globals.css";
 
+config.autoAddCss = false;
+
 const inter = Inter({ subsets: ["latin"] });
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
+});
 
 const yanone = Yanone_Kaffeesatz({
   subsets: ["latin"],
@@ -17,8 +27,6 @@ const yanone = Yanone_Kaffeesatz({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export async function generateMetadata() {
@@ -79,15 +87,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
+        id="top"
         className={clsx(
           "relative flex min-h-screen w-full flex-col overscroll-none bg-white antialiased",
           inter.className,
           yanone.variable,
+          mono.variable,
         )}
       >
         <Header />
         <Container as="main">{children}</Container>
         <Footer />
+        <CookieBanner />
       </body>
     </html>
   );
