@@ -19,6 +19,9 @@ const Page: React.FC = () => {
         photo="conference"
         className="aspect-[3/2] md:aspect-[5/2]"
       />
+      <div className="reading max-w-3xl pt-10">
+        <Content filePath="about/introduction.mdx" />
+      </div>
       <div className="people">
         <Content filePath="about/index.mdx" />
       </div>

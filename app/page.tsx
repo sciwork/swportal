@@ -32,11 +32,14 @@ const Home: React.FC = async () => {
           <h2>About sciwork</h2>
           <FlickrPhoto
             photo="discussion"
-            className="mt-6 aspect-[3/2] lg:aspect-square [&_img]:object-[32%_center]"
+            className="mt-6 aspect-[3/2] [&_img]:object-[32%_center]"
           />
         </div>
-        <div>
+        <div className="lg:self-center">
           <Content filePath="index.mdx" />
+          <Link className="mt-5 inline-flex items-center gap-2 font-mono text-sm font-medium no-underline hover:underline" href="/about">
+            More about us <FontAwesomeIcon icon={faArrowRight} />
+          </Link>
         </div>
       </section>
       <section className="home-story border-t border-neutral-300 pt-12">
