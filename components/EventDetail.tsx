@@ -36,7 +36,7 @@ export default function EventDetail({
     location && address
       ? location + (/^[（(]/.test(address) ? address : ` (${address})`)
       : location || address;
-  const showVenue = !venueHeading && (venue || mapUrl || mapEmbed);
+  const showVenue = !venueHeading && (address || mapUrl || mapEmbed);
   const event = {
     type: collection,
     href: `/${collection}/${params.year}/${params.article}`,

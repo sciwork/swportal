@@ -19,7 +19,7 @@ export default function Banner() {
           A community for researchers and engineers.
         </p>
         <Link href="/events" className="action">
-          Explore events <FontAwesomeIcon icon={faArrowRight} />
+          explore events <FontAwesomeIcon icon={faArrowRight} />
         </Link>
       </div>
     </div>

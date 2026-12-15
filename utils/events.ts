@@ -1,5 +1,4 @@
 import { Collection } from "@/utils/collection";
-import { getConferences } from "@/utils/conferences";
 import { compareEventDates } from "@/utils/countdown";
 import { DayUtils } from "@/utils/date";
 
@@ -25,7 +24,7 @@ export async function getEvents() {
   const events: EventSummary[] = entries.map(
     ({ collection, params, article }) => ({
       type: collection,
-      href: `/${collection}/${params.year}/${params.article}`,
+      href: article.externalUrl ?? `/${collection}/${params.year}/${params.article}`,
       title: article.title,
       date: DayUtils.from(article.eventDate ?? article.date).format(
         "YYYY-MM-DD",
@@ -37,15 +36,6 @@ export async function getEvents() {
       location: article.location,
     }),
   );
-  const conferences = await getConferences(Number(initialDate.slice(0, 4)));
-  for (const event of conferences) {
-    if (
-      !events.some(
-        (local) => local.type === "conference" && local.date === event.date,
-      )
-    )
-      events.push(event);
-  }
   events.sort(compareEventDates);
   return { events, initialDate };
 }

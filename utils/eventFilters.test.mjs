@@ -36,15 +36,35 @@ test("includes the last conference day and preserves single-value links", () => 
   assert.deepEqual(filterEvents(events, "2025-12-15", query).upcoming, []);
 });
 
+test("conference year filters include the 2023 and 2024 event entries", async () => {
+  const entries = await Promise.all([
+    ["2023/12-conference", "https://conf2023.sciwork.dev/"],
+    ["2024/06-seminar", "/conference/2024/06-seminar"],
+    ["2024/12-conference", "https://conf2024.sciwork.dev/"],
+  ].map(async ([path, href]) => {
+    const article = await read(`contents/conference/${path}.mdx`);
+    return { type: "conference", title: article.title, date: article.eventDate ?? article.date, href: article.externalUrl ?? href };
+  }));
+  for (const [year, expected] of [["2023", [entries[0]]], ["2024", [entries[1], entries[2]]]]) {
+    const { past } = filterEvents(entries, "2027-01-01", `?type=conference&year=${year}`);
+    assert.deepEqual(past, expected);
+  }
+  assert.equal(entries[0].title, "sciwork conference 2023");
+  assert.equal(entries[0].href, "https://conf2023.sciwork.dev/");
+  assert.equal(entries[1].title, "sciwork seminar 2024");
+  assert.equal(entries[2].title, "sciwork conference 2024");
+  assert.equal(entries[2].href, "https://conf2024.sciwork.dev/");
+});
+
 test("real multi-day MDX events remain upcoming through their final day", async () => {
   for (const [path, start, end, nextDay] of [
     ["contents/training/2024/08-nasatops.mdx", "2024-08-20", "2024-08-21", "2024-08-22"],
-    ["contents/conference/2023/report.mdx", "2023-12-09", "2023-12-10", "2023-12-11"],
+    ["contents/conference/2023/12-conference.mdx", "2023-12-09", "2023-12-10", "2023-12-11"],
   ]) {
     const article = await read(path);
-    assert.equal(article.eventDate, start);
+    assert.equal(article.eventDate ?? article.date, start);
     assert.equal(article.endDate, end);
-    const event = { type: "training", date: article.eventDate, endDate: article.endDate };
+    const event = { type: "training", date: article.eventDate ?? article.date, endDate: article.endDate };
     assert.deepEqual(filterEvents([event], end, "").upcoming, [event]);
     assert.deepEqual(filterEvents([event], nextDay, "").past, [event]);
   }

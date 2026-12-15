@@ -1,7 +1,7 @@
 # Creating Event Articles
 
-This guide explains how to add meetup, sprint, scitalks, and training
-events to the sciwork website.
+This guide explains how to add meetup, sprint, scitalks, training,
+conference, and seminar events to the sciwork website.
 
 ## 1. File Structure and Placement
 
@@ -16,9 +16,11 @@ structure:
   `contents/scitalks/2026/1218-taipei.mdx`
 - Training: `contents/training/YYYY/MM-name.mdx`, for example
   `contents/training/2024/03-workshop.mdx`
+- Conference and seminar: `contents/conference/YYYY/MM-name.mdx`, for example
+  `contents/conference/2025/06-seminar.mdx`
 
 The year and filename form the article URL, such as
-`/sprint/2025/05-hsinchu`.
+`/sprint/2025/05-hsinchu`, unless `externalUrl` is set.
 
 ## 2. MDX File Format
 
@@ -72,10 +74,13 @@ mapEmbed: "https://www.google.com/maps/embed?pb=YOUR_EMBED_VALUE"
 - `endDate` is optional. Set it to `"YYYY-MM-DD"` for a multi-day
   event; otherwise the end is assumed to be on the start date.
 - `eventTime` supplies the listing time and countdown.
+- `externalUrl` makes the event listing link directly to an external site
+  in a new tab. No local article page is generated. Use a full HTTPS URL.
 
 The template displays Date (`#date`) and generates Sign Up
 (`#sign-up`), Venue (`#venue`), and Venue Map (`#venue-map`) when the
-corresponding data is present. Link to these IDs instead of repeating
+corresponding data is present. Venue requires an address or map; a location
+alone appears in the header. Link to these IDs instead of repeating
 the headings, registration button, or map in MDX.
 
 Keep `## Agenda` and `AgendaTable` only in the MDX body. Keep
@@ -105,13 +110,8 @@ upcoming/past status and countdown using its clock, but it does not
 fetch new event entries. Rebuild and deploy to publish content
 changes.
 
-Conference and seminar entries are also refreshed from their external
-sites during event-data generation. Refresh depends on the sites being
-reachable and their pages matching the expected date and venue format.
-Failed refreshes use the bundled historical snapshot where available;
-new editions without a snapshot may be missing. A local conference
-article with the same start date takes precedence over an external
-entry. These external entries do not supply a countdown time.
+Conference and seminar entries must be added manually like other events.
+Use `externalUrl` when the event details are maintained on another site.
 
 ### Sprint Format For swmailer
 
@@ -188,7 +188,7 @@ Key points about using AgendaTable:
 
 1. Install dependencies with `pnpm install`, then run `make devserver`
    from the repository root. Open `http://localhost:8000`.
-2. Check the article URL, `/events`, and the homepage. Verify the
+2. Check the article URL or external link, `/events`, and the homepage. Verify the
    date, time, location, links, agenda, and countdown where
    applicable.
 3. Run `make html` to check the static build. For sprint agenda

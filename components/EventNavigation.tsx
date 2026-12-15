@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import RegistrationButton from "@/components/RegistrationButton";
@@ -102,29 +102,21 @@ export function EventTOC({ bodyId = "event-body", minSections = 4 }: {
     }
     const headings = Array.from(
       body.querySelectorAll<HTMLElement>(":scope > :is(h1,h2,h3,h4,h5,h6)[id]"),
-    );
-    const hasMainHeadings = headings.some(
-      (heading) => heading.tagName === "H1" || heading.tagName === "H2",
-    );
-    const main = headings.filter((heading) =>
-      hasMainHeadings
-        ? heading.tagName === "H1" || heading.tagName === "H2"
-        : heading.tagName === headings[0]?.tagName,
-    );
-    if (main.length < minSections) {
+    ).filter((heading) => heading.id !== "");
+    if (!headings.length || headings.length < minSections) {
       setSections([]);
       setActive("");
       return;
     }
-    setSections(main);
+    setSections(headings);
     function update() {
       const bottom =
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 1;
       const current = bottom
-        ? main.at(-1)
-        : main.filter((h) => h.getBoundingClientRect().top <= 120).at(-1);
-      setActive((current ?? main[0]).id);
+        ? headings.at(-1)
+        : headings.filter((h) => h.getBoundingClientRect().top <= 120).at(-1);
+      setActive((current ?? headings[0]).id);
     }
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -134,23 +126,44 @@ export function EventTOC({ bodyId = "event-body", minSections = 4 }: {
       window.removeEventListener("resize", update);
     };
   }, [bodyId, minSections]);
+  type Section = { heading: HTMLElement; children: Section[] };
+  const roots = useMemo(() => {
+    const roots: Section[] = [];
+    const stack: Section[] = [];
+    for (const heading of sections) {
+      const level = Number(heading.tagName.slice(1));
+      while (stack.length && Number(stack[stack.length - 1].heading.tagName.slice(1)) >= level) {
+        stack.pop();
+      }
+      const section: Section = { heading, children: [] };
+      (stack.at(-1)?.children ?? roots).push(section);
+      stack.push(section);
+    }
+    return roots;
+  }, [sections]);
   if (!sections.length) return null;
-  const links = sections.map((h) => (
-    <a
-      key={h.id}
-      href={`#${h.id}`}
-      aria-current={active === h.id ? "location" : undefined}
-      className="block py-1.5 text-neutral-600 no-underline hover:text-red-700 aria-[current=location]:text-red-700 aria-[current=location]:underline"
-    >
-      {h.textContent}
-    </a>
-  ));
+  const renderSections = (items: Section[], nested = false) => (
+    <ul className={`${nested ? "ml-4" : "ml-0"} my-0 list-none p-0`}>
+      {items.map(({ heading, children }) => (
+        <li key={heading.id}>
+          <a
+            href={`#${heading.id}`}
+            aria-current={active === heading.id ? "location" : undefined}
+            className="block py-1.5 text-neutral-600 no-underline hover:text-red-700 aria-[current=location]:text-red-700 aria-[current=location]:underline"
+          >
+            {heading.textContent}
+          </a>
+          {children.length > 0 && renderSections(children, true)}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <nav
       aria-label="On this page"
       className="sticky top-28 col-start-2 row-start-1 hidden max-h-[calc(100vh-8rem)] self-start overflow-auto font-mono text-sm lg:block"
     >
-      {links}
+      {renderSections(roots)}
     </nav>
   );
 }

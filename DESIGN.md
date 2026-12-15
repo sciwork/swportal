@@ -105,7 +105,7 @@ Sentence case for content and actions.**
 
 | Element                            | Convention                         | Examples                                          |
 | ---------------------------------- | ---------------------------------- | ------------------------------------------------- |
-| Brand name                         | lowercase                          | `sciwork`                                         |
+| Brand and event names              | lowercase                          | `sciwork`, `scisprint`                            |
 | Homepage hero slogan               | lowercase                          | `science, code, and open source.`                 |
 | Navbar links                       | lowercase                          | `events`, `projects`, `blog`, `about`             |
 | Navbar CTA                         | lowercase                          | `join us`                                         |
@@ -116,13 +116,13 @@ Sentence case for content and actions.**
 | Footer category labels             | UPPERCASE                          | `COMMUNITY`, `FOLLOW US`                          |
 | Content section headings           | Sentence case                      | `About sciwork`, `What we build`, `Getting there` |
 | TOC entries                        | Match their corresponding headings | `Agenda`, `Getting there`                         |
-| Buttons and standalone actions     | Sentence case                      | `Explore events`, `Register now`, `Load more`     |
+| Buttons and standalone actions     | Sentence case                      | `Register now`, `Load more`                      |
 | Standalone navigation links        | Sentence case                      | `Back to events`, `More about us`, `All projects` |
-| Event, project, and article titles | Preserve authored casing           | `scisprint 2026 Nov in Taipei`                    |
+| Event, project, and article titles | Preserve casing except brand names | `scisprint 2026 Nov in Taipei`                    |
 | Proper nouns and acronyms          | Preserve canonical casing          | `GitHub`, `Discord`, `Python`, `API`              |
 
 Body text follows normal English capitalization, with the exception of
-the lowercase sciwork brand name and other intentionally styled names.
+the lowercase sciwork and scisprint names and other intentionally styled names.
 Event types remain lowercase wherever they are presented as taxonomy,
 including filters and detail-page metadata. Do not use a global
 lowercase or uppercase transformation on authored content.
@@ -236,7 +236,7 @@ surrounding font.
 
 | Action                             | Default                          | Hover                                        |
 | ---------------------------------- | -------------------------------- | -------------------------------------------- |
-| Primary (e.g. `Explore events`)    | `bg-red-600 text-white`          | `bg-red-700`                                 |
+| Primary (e.g. `explore events`)    | `bg-red-600 text-white`          | `bg-red-700`                                 |
 | Registration (e.g. `Register now`) | `bg-green-700 text-white`        | `bg-green-800`                               |
 | Discord (e.g. `join us`)           | `#5865F2` with white text        | `#4752C4`                                    |
 | Standalone text link               | `text-red-700` on light surfaces | Underline or a stronger accessible treatment |

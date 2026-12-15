@@ -1,5 +1,6 @@
 import Link from "next/link";
 import EventCountdown from "@/components/EventCountdown";
+import ExternalLink from "@/components/ExternalLink";
 import { DayUtils } from "@/utils/date";
 import type { EventSummary } from "@/utils/events";
 
@@ -12,8 +13,10 @@ export default function EventRow({
   showCountdown?: boolean;
   past?: boolean;
 }) {
+  const external = !/^\/(?!\/)/.test(event.href);
+  const Component = external ? ExternalLink : Link;
   return (
-    <Link
+    <Component
       href={event.href}
       className="group grid items-center gap-y-2 py-6 text-neutral-600 no-underline md:grid-cols-[12rem_1fr] md:gap-8"
     >
@@ -44,6 +47,6 @@ export default function EventRow({
           <span className="block text-sm">{event.location}</span>
         )}
       </div>
-    </Link>
+    </Component>
   );
 }

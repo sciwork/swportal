@@ -99,6 +99,7 @@ test("event titles use a darker green hover for upcoming and red for past", () =
   const EventRow = loadComponent("EventRow", {
     "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children), __esModule: true },
     "@/components/EventCountdown": { default: () => null, __esModule: true },
+    "@/components/ExternalLink": { default: loadComponent("ExternalLink", {}), __esModule: true },
     "@/utils/date": { DayUtils: { from: (date) => ({ format: () => date }) } },
   });
   const event = { href: "/one", date: "2026-01-02", title: "Example", type: "meetup" };
@@ -108,6 +109,22 @@ test("event titles use a darker green hover for upcoming and red for past", () =
   assert.match(upcoming, /group-hover:text-green-900/);
   assert.doesNotMatch(past, /<h3 class="[^"]*text-green-700/);
   assert.match(past, /group-hover:text-red-700/);
+});
+
+test("external event links open in a new tab while local links stay in the current tab", () => {
+  const EventRow = loadComponent("EventRow", {
+    "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children), __esModule: true },
+    "@/components/EventCountdown": { default: () => null, __esModule: true },
+    "@/components/ExternalLink": { default: loadComponent("ExternalLink", {}), __esModule: true },
+    "@/utils/date": { DayUtils: { from: (date) => ({ format: () => date }) } },
+  });
+  const event = { date: "2026-01-02", title: "Example", type: "conference" };
+  const external = renderToStaticMarkup(React.createElement(EventRow, { event: { ...event, href: "https://example.org/" } }));
+  const local = renderToStaticMarkup(React.createElement(EventRow, { event: { ...event, href: "/conference/2023/12-conference" } }));
+  assert.match(external, /target="_blank"/);
+  assert.match(external, /rel="noopener noreferrer"/);
+  assert.match(external, /opens in a new tab/);
+  assert.doesNotMatch(local, /target=|rel=|opens in a new tab/);
 });
 
 test("countdown reserves space in server-rendered markup", () => {

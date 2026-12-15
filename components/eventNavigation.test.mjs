@@ -41,8 +41,19 @@ function navigation() {
           },
         ];
       },
-      useEffect(effect) {
-        effects.push(effect);
+      useEffect(effect, dependencies) {
+        const slot = index++;
+        if (!state[slot] || dependencies.some((value, i) => value !== state[slot][i])) {
+          state[slot] = dependencies;
+          effects.push(effect);
+        }
+      },
+      useMemo(factory, dependencies) {
+        const slot = index++;
+        if (!state[slot] || dependencies.some((value, i) => value !== state[slot].dependencies[i])) {
+          state[slot] = { value: factory(), dependencies };
+        }
+        return state[slot].value;
       },
     },
     "next/link": { default: "a", __esModule: true },
@@ -96,7 +107,7 @@ test("TOC includes mixed heading levels in order and tracks the active section",
   const previousDocument = globalThis.document;
   const headings = ["intro", "agenda", "speakers", "venue"].map((id, i) => ({
     id,
-    tagName: ["H2", "H1", "H2", "H1"][i],
+    tagName: ["H2", "H4", "H3", "H2"][i],
     textContent: id,
     getBoundingClientRect: () => ({ top: i * 200 }),
   }));
@@ -122,20 +133,86 @@ test("TOC includes mixed heading levels in order and tracks the active section",
     let result = nav.render(nav.EventTOC);
     assert.match(result.props.className, /hidden.*lg:block/);
     assert.match(result.props.className, /font-mono text-sm/);
-    assert.deepEqual(
-      result.props.children.map((link) => link.props.href),
-      headings.map((h) => `#${h.id}`),
-    );
-    assert.equal(result.props.children[0].props["aria-current"], "location");
+    let html = renderToStaticMarkup(result);
+    assert.match(html, /<ul[^>]*><li><a href="#intro" aria-current="location"/);
+    assert.match(html, /intro<\/a><ul[^>]*><li><a href="#agenda"/);
+    assert.match(html, /agenda<\/a><\/li><li><a href="#speakers"/);
+    assert.match(html, /speakers<\/a><\/li><\/ul><\/li><li><a href="#venue"/);
+    headings[1].getBoundingClientRect = () => ({ top: 100 });
+    listeners.scroll();
+    html = renderToStaticMarkup(nav.render(nav.EventTOC));
+    assert.match(html, /href="#agenda" aria-current="location"/);
     globalThis.window.scrollY = 1200;
     listeners.scroll();
     result = nav.render(nav.EventTOC);
-    assert.equal(result.props.children[3].props["aria-current"], "location");
+    assert.match(renderToStaticMarkup(result), /href="#venue" aria-current="location"/);
     cleanup();
     assert.deepEqual(listeners, {});
   } finally {
     globalThis.window = previousWindow;
     globalThis.document = previousDocument;
+  }
+});
+
+test("TOC excludes empty IDs before applying the threshold and reuses its tree", () => {
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  let treeReads = 0;
+  const headings = ["first", "", "second"].map((id, i) => ({
+    id,
+    get tagName() { treeReads++; return "H2"; },
+    textContent: id || "decoration",
+    getBoundingClientRect: () => ({ top: i * 200 }),
+  }));
+  const listeners = {};
+  globalThis.document = {
+    getElementById: () => ({ querySelectorAll: () => headings }),
+    documentElement: { scrollHeight: 2000 },
+  };
+  globalThis.window = {
+    scrollY: 0, innerHeight: 800,
+    addEventListener: (name, callback) => { listeners[name] = callback; },
+    removeEventListener: (name) => { delete listeners[name]; },
+  };
+  try {
+    const nav = navigation();
+    nav.render(nav.EventTOC, { minSections: 3 });
+    nav.runEffects();
+    assert.equal(nav.render(nav.EventTOC, { minSections: 3 }), null);
+
+    nav.render(nav.EventTOC, { minSections: 2 });
+    const [cleanup] = nav.runEffects();
+    let html = renderToStaticMarkup(nav.render(nav.EventTOC, { minSections: 2 }));
+    assert.doesNotMatch(html, /decoration|href="#"/);
+    assert.match(html, /href="#first" aria-current="location"/);
+    const readsAfterBuild = treeReads;
+    headings[2].getBoundingClientRect = () => ({ top: 100 });
+    listeners.scroll();
+    html = renderToStaticMarkup(nav.render(nav.EventTOC, { minSections: 2 }));
+    assert.match(html, /href="#second" aria-current="location"/);
+    assert.equal(treeReads, readsAfterBuild);
+    cleanup();
+
+    headings.splice(0, headings.length, headings[1]);
+    nav.render(nav.EventTOC, { minSections: 0 });
+    nav.runEffects();
+    assert.equal(nav.render(nav.EventTOC, { minSections: 0 }), null);
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.document = previousDocument;
+  }
+});
+
+test("event content has no decorative pipe headings", () => {
+  for (const path of [
+    "contents/sprint/2023/03-hsinchu.mdx",
+    "contents/sprint/2023/04-hsinchu.mdx",
+    "contents/sprint/2023/05-hsinchu.mdx",
+    "contents/sprint/2023/08-hsinchu.mdx",
+    "contents/meetup/2023/0705-nycu.mdx",
+    "contents/meetup/2023/0805-pydoc.mdx",
+  ]) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /^#{3,4}\s+\\\|\s*$/m, path);
   }
 });
 
@@ -161,7 +238,7 @@ test("blog TOC includes two sections while the event default requires four", () 
     blog.render(blog.EventTOC, props);
     blog.runEffects();
     assert.equal(requestedId, "blog-body");
-    assert.equal(blog.render(blog.EventTOC, props).props.children.length, 2);
+    assert.equal(blog.render(blog.EventTOC, props).props.children.props.children.length, 2);
     headings.pop();
     blog.render(blog.EventTOC, { ...props, minSections: 3 });
     blog.runEffects();
@@ -198,4 +275,34 @@ test("event detail passes its collection to the back link", () => {
     }),
   );
   assert.match(html, /<span>sprint<\/span>/);
+});
+
+test("venue requires an address or map and preserves existing formatting", () => {
+  const { default: EventDetail } = loadComponent("EventDetail", {
+    "@/components/Content": { RawContent: () => null },
+    "@/components/EventNavigation": {
+      BackToEvents: () => null,
+      EventHeader: ({ location }) => React.createElement("header", null, location),
+      EventTOC: () => null,
+    },
+    "@/components/Map": { default: () => React.createElement("iframe") },
+    "@/utils/date": { DayUtils: { from: () => ({ format: () => "2023-12-09" }) } },
+  });
+  const render = (article) => renderToStaticMarkup(React.createElement(EventDetail, {
+    collection: "conference",
+    params: { year: "2023", article: "12-conference" },
+    article: { title: "Report", date: "2023-12-09", content: "", ...article },
+  }));
+  const report = require("gray-matter")(readFileSync("contents/conference/2023/12-conference.mdx", "utf8"));
+  const html = render({ ...report.data, content: report.content });
+  assert.match(html, /<header>國立陽明交通大學光復校區電子資訊大樓國際會議廳<\/header>/);
+  assert.match(html, /id="venue"/);
+  assert.match(html, /href="https:\/\/maps\.app\.goo\.gl\/MttEZQraQ3usSbj47"/);
+  assert.match(html, /新竹市大學路 1001 號/);
+  assert.doesNotMatch(render({ location: "Hsinchu" }), /id="venue"/);
+  assert.match(render({ location: "Place", address: "Address", mapUrl: "https://example.org" }), /<h2 id="venue">Venue<\/h2><p id="venue-map"><a href="https:\/\/example.org">Place \(Address\)<\/a>/);
+  assert.match(render({ location: "Place", address: "（地址）" }), /Place（地址）/);
+  assert.match(render({ location: "Place", mapUrl: "https://example.org" }), /id="venue"/);
+  assert.match(render({ mapEmbed: "https://example.org" }), /id="venue-map"/);
+  assert.doesNotMatch(render({ location: "Place", address: "Address", content: "## Venue\nDetails" }), /id="venue"/);
 });

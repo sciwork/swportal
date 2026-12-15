@@ -26,6 +26,7 @@ export type FrontmatterType = {
   title?: string;
   author?: string;
   url?: string;
+  externalUrl?: string;
   description?: string;
   location?: string;
   address?: string;

@@ -29,6 +29,9 @@ export type ArticleType = {
   article: ArticleDataType;
 };
 
+export const hasDetailPage = ({ collection, article }: ArticleType) =>
+  collection === "blog" || !article.externalUrl;
+
 export class Collection {
   collections: string[];
 
@@ -120,7 +123,7 @@ export const buildCollection = (
   const generateStaticParams = async (): Promise<ParamsType[]> => {
     const articles = await collectionData.listAll();
 
-    return articles.map(({ params }) => params);
+    return articles.filter(hasDetailPage).map(({ params }) => params);
   };
 
   const generateMetadata = async (

@@ -8,7 +8,7 @@
     "start": "npx serve@latest out",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test utils/*.test.mjs components/*.test.mjs",
-    "test:integration": "make html && node --test utils/agendaCompatibility.integration.mjs",
+    "test:integration": "make html && node --test utils/export.integration.mjs",
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
