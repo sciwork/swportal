@@ -56,9 +56,9 @@ export default function Footer() {
               key={title}
               className="flex flex-col items-start gap-3 font-mono text-sm"
             >
-              <h3 className="m-0 mb-2 font-mono text-xs uppercase tracking-widest text-neutral-400">
+              <h2 className="m-0 mb-2 font-mono text-xs uppercase tracking-widest text-neutral-400 md:text-sm">
                 {title}
-              </h3>
+              </h2>
               {Object.entries(links).map(([label, [icon, href]]) => {
                 const Component = href.startsWith("https://") ? ExternalLink : Link;
                 return (

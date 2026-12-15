@@ -37,7 +37,7 @@ const Home: React.FC = async () => {
         </div>
         <div className="lg:self-center">
           <Content filePath="index.mdx" />
-          <Link className="mt-5 inline-flex items-center gap-2 font-mono text-sm font-medium no-underline hover:underline" href="/about">
+          <Link className="action-link mt-3" href="/about">
             More about us <FontAwesomeIcon icon={faArrowRight} />
           </Link>
         </div>
@@ -52,7 +52,7 @@ const Home: React.FC = async () => {
             translating a guide, or asking a question about an example can all
             help someone else use what we build.
           </p>
-          <Link className="mt-5 inline-flex items-center gap-2 font-mono text-sm font-medium no-underline hover:underline" href="/project">
+          <Link className="action-link mt-3" href="/project">
             All projects <FontAwesomeIcon icon={faArrowRight} />
           </Link>
         </div>

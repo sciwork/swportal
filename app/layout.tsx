@@ -6,7 +6,8 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import Container from "@/components/Container";
 import CookieBanner from "@/components/CookieBanner";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import Header, { HomeBanner } from "@/components/Header";
+import { siteUrl } from "@/utils/seo";
 import "./globals.css";
 
 config.autoAddCss = false;
@@ -36,11 +37,11 @@ export async function generateMetadata() {
       template: "sciwork - %s",
     },
     description: "Science, code, and open source.",
-    metadataBase: process.env.SITEURL && new URL(process.env.SITEURL),
+    metadataBase: new URL(siteUrl("/")),
     openGraph: {
       title: "sciwork",
       description: "science, code, and open source.",
-      url: process.env.SITEURL,
+      url: siteUrl("/"),
       siteName: "sciwork",
       locale: "en_US",
       type: "website",
@@ -95,8 +96,17 @@ export default function RootLayout({
           mono.variable,
         )}
       >
+        <a
+          href="#main-content"
+          className="sr-only left-4 top-4 z-50 rounded-lg bg-white px-4 py-3 font-mono text-sm font-medium text-neutral-950 focus:not-sr-only focus:fixed"
+        >
+          Skip to content
+        </a>
         <Header />
-        <Container as="main">{children}</Container>
+        <main id="main-content" tabIndex={-1}>
+          <HomeBanner />
+          <Container>{children}</Container>
+        </main>
         <Footer />
         <CookieBanner />
       </body>

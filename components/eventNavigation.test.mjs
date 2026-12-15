@@ -121,6 +121,7 @@ test("TOC includes mixed heading levels in order and tracks the active section",
     const [cleanup] = nav.runEffects();
     let result = nav.render(nav.EventTOC);
     assert.match(result.props.className, /hidden.*lg:block/);
+    assert.match(result.props.className, /font-mono text-sm/);
     assert.deepEqual(
       result.props.children.map((link) => link.props.href),
       headings.map((h) => `#${h.id}`),

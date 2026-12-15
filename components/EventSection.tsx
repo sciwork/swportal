@@ -17,7 +17,7 @@ export default function EventSection({
   return (
     <section className={className}>
       <h2
-        className={`m-0 flex items-center gap-4 font-mono text-sm font-semibold uppercase tracking-widest ${past ? "text-neutral-600" : "text-green-800"}`}
+        className={`m-0 flex items-center gap-4 font-mono text-xs font-semibold uppercase tracking-wider md:text-sm ${past ? "text-neutral-600" : "text-green-800"}`}
       >
         {past ? "Past events" : "Upcoming events"}
         <span aria-hidden="true" className="h-px flex-1 bg-neutral-300" />

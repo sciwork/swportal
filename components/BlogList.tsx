@@ -23,7 +23,9 @@ export default function BlogList({ blogs }: { blogs: ArticleType[] }) {
               href={`/blog/${params.year}/${params.article}`}
               className={`group text-neutral-600 no-underline ${featured ? "grid items-center gap-7 border-b border-neutral-300 pb-10 md:col-span-2 md:grid-cols-2 md:gap-10" : ""}`}
             >
-              <div className={`relative grid aspect-[16/10] place-items-center overflow-hidden rounded-xl ${cover ? "" : "bg-black text-red-500"}`}>
+              <div
+                className={`relative grid aspect-[16/10] place-items-center overflow-hidden rounded-lg ${cover ? "" : "bg-black text-red-500"}`}
+              >
                 {cover ? (
                   <Image
                     unoptimized
@@ -31,17 +33,15 @@ export default function BlogList({ blogs }: { blogs: ArticleType[] }) {
                     src={cover}
                     alt=""
                     priority={featured}
-                    className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
+                    className="object-cover"
                   />
-                ) : <Wave />}
+                ) : (
+                  <Wave />
+                )}
               </div>
               <div className={featured ? "" : "pt-6"}>
-                <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-wider">
-                  {featured && (
-                    <span className="bg-red-600 px-2 py-1 text-white">
-                      Latest
-                    </span>
-                  )}
+                <div className="flex items-center gap-4 font-mono text-xs">
+                  {featured && <span className="text-neutral-600">Latest</span>}
                   <time>
                     {DayUtils.from(article.date).format(DayUtils.displayFormat)}
                   </time>
@@ -54,7 +54,7 @@ export default function BlogList({ blogs }: { blogs: ArticleType[] }) {
                 <p className="line-clamp-3">{article.description}</p>
                 <div className="flex flex-wrap justify-between gap-3 text-sm">
                   {article.author && <span>By {article.author}</span>}
-                  <span className="font-semibold text-red-700">
+                  <span className="font-mono font-medium text-red-700 group-hover:underline">
                     Read article <FontAwesomeIcon icon={faArrowRight} />
                   </span>
                 </div>

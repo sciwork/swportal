@@ -16,7 +16,7 @@ export function BackToEvents({ collection }: { collection: string }) {
   return (
     <Link
       href={`/events${search || `?type=${encodeURIComponent(collection)}`}`}
-      className="font-mono text-sm tracking-wider no-underline hover:underline"
+      className="action-link"
     >
       <FontAwesomeIcon icon={faArrowLeft} /> Back to events
     </Link>
@@ -40,7 +40,7 @@ export function EventHeader({
   return (
     <header className="flex flex-col items-start gap-4 border-y border-neutral-300 py-5">
       <div className="min-w-0">
-        <div className="event-date font-mono text-sm leading-6 text-neutral-700">
+        <div className="event-date font-mono text-sm tabular-nums leading-6 text-neutral-700 md:text-base">
           {children ?? (
             <>
               {/* swmailer reads the heading's siblings and requires exact strong labels. */}
@@ -80,11 +80,7 @@ export function EventHeader({
       </div>
       {registration && (
         <div id="sign-up" className="shrink-0 empty:hidden">
-          <RegistrationButton
-            url={registration}
-            text="Sign up now"
-            className="rounded"
-          />
+          <RegistrationButton url={registration} text="Sign up now" />
         </div>
       )}
     </header>
@@ -133,7 +129,7 @@ export function EventTOC() {
       key={h.id}
       href={`#${h.id}`}
       aria-current={active === h.id ? "location" : undefined}
-      className="block py-1.5 text-neutral-600 no-underline hover:text-red-700 aria-[current=location]:text-red-700"
+      className="block py-1.5 text-neutral-600 no-underline hover:text-red-700 aria-[current=location]:text-red-700 aria-[current=location]:underline"
     >
       {h.textContent}
     </a>
@@ -141,7 +137,7 @@ export function EventTOC() {
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-28 col-start-2 row-start-1 hidden max-h-[calc(100vh-8rem)] self-start overflow-auto text-sm lg:block"
+      className="sticky top-28 col-start-2 row-start-1 hidden max-h-[calc(100vh-8rem)] self-start overflow-auto font-mono text-sm lg:block"
     >
       {links}
     </nav>

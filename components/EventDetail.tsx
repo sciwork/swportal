@@ -47,7 +47,7 @@ export default function EventDetail({
   return (
     <>
       <BackToEvents collection={collection} />
-      <h1 className="mb-6 mt-5 max-w-5xl text-balance text-4xl leading-[1.1] md:text-6xl">
+      <h1 className="mb-6 mt-5 max-w-5xl text-balance text-4xl leading-[1.1] md:text-5xl">
         {title}
       </h1>
       <EventHeader

@@ -8,7 +8,7 @@ interface RegistrationButtonProps {
 
 export default function RegistrationButton({
   url,
-  text = "Register Now",
+  text = "Register now",
   className = "",
 }: RegistrationButtonProps) {
   return (
@@ -16,7 +16,7 @@ export default function RegistrationButton({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`action bg-[#3BA55D] hover:bg-[#2d7a3f] ${className}`}
+      className={`action bg-green-700 hover:bg-green-800 md:text-base ${className}`}
     >
       {text}
     </a>

@@ -198,11 +198,11 @@ export const buildCollection = (
         {structuredData && <JsonLd data={structuredData} />}
         <Link
           href="/blog"
-          className="font-mono text-sm tracking-wider no-underline hover:underline"
+          className="action-link"
         >
-          <FontAwesomeIcon icon={faArrowLeft} /> Blog
+          <FontAwesomeIcon icon={faArrowLeft} /> Back to blog
         </Link>
-        <h1 className="mb-7 mt-5 max-w-5xl text-balance text-4xl leading-[1.1] md:text-6xl">
+        <h1 className="mb-7 mt-5 max-w-5xl text-balance text-4xl leading-[1.1] md:text-5xl">
           {articleData.title}
         </h1>
         <div className="grid gap-8 border-t border-neutral-300 pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">

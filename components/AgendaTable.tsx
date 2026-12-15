@@ -12,7 +12,7 @@ const AgendaTableRow = ({ time, children }: AgendaTableRowProps) => {
     >
       <div
         data-agenda-time
-        className="font-mono text-xs tabular-nums leading-6 text-neutral-600 sm:text-sm"
+        className="font-mono text-sm tabular-nums leading-6 text-neutral-600 md:text-base"
       >
         {time}
       </div>

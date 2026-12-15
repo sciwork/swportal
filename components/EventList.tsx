@@ -67,7 +67,7 @@ function CheckboxGroup({
         aria-expanded={open}
         aria-controls={`${name}-choices`}
         onClick={() => setOpen(!open)}
-        className="hidden h-12 w-full items-center justify-between rounded-md border border-neutral-300 px-3 text-neutral-950 hover:border-neutral-500 md:flex"
+        className="hidden h-12 w-full items-center justify-between rounded-md border border-neutral-500 px-3 text-neutral-950 hover:border-neutral-950 md:flex"
       >
         <span id={`${name}-value`}>
           {selected.length > 1
@@ -168,7 +168,7 @@ export default function EventList({ events, initialDate }: EventsData) {
       />
       <button
         ref={filterTrigger}
-        className="flex min-h-12 w-full items-center gap-3 border-y border-neutral-300 font-mono text-sm font-medium text-neutral-950 md:hidden"
+        className="flex min-h-12 w-full items-center gap-3 border-y border-neutral-500 font-mono text-sm font-medium text-neutral-950 md:hidden"
         aria-expanded={open}
         aria-controls="filters"
         onClick={() => setOpen(!open)}
@@ -194,7 +194,7 @@ export default function EventList({ events, initialDate }: EventsData) {
           />
         ))}
         <button
-          className="min-h-11 border-y border-neutral-300 text-red-700 md:hidden"
+          className="min-h-11 border-y border-neutral-500 font-medium text-red-700 hover:underline md:hidden"
           onClick={() => {
             setOpen(false);
             filterTrigger.current?.focus();
@@ -209,7 +209,7 @@ export default function EventList({ events, initialDate }: EventsData) {
             <button
               key={value}
               aria-label={`Remove ${label(value)}`}
-              className="flex min-h-9 items-center gap-1.5 rounded bg-neutral-100 px-2 hover:bg-neutral-200"
+              className="flex min-h-11 items-center gap-1.5 rounded bg-neutral-100 px-2 font-medium hover:bg-neutral-200"
               onClick={() => update(key, value)}
             >
               {label(value)}
@@ -217,7 +217,7 @@ export default function EventList({ events, initialDate }: EventsData) {
             </button>
           ))}
           <button
-            className="min-h-10 px-2 text-red-700 hover:underline"
+            className="min-h-11 px-2 font-medium text-red-700 hover:underline"
             onClick={() => update()}
           >
             Clear all
@@ -240,7 +240,7 @@ export default function EventList({ events, initialDate }: EventsData) {
         >
           {limit < past.length && (
             <button
-              className="action mt-6"
+              className="action mt-6 md:text-base"
               onClick={() => setLimit(limit + pageSize)}
             >
               Load more <FontAwesomeIcon icon={faArrowDown} />

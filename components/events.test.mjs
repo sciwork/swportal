@@ -32,10 +32,19 @@ test("event detail registration and date have the same styling for all dates", (
     const html = renderToStaticMarkup(React.createElement(EventHeader, {
       events: [{ date }], registration: "https://example.com",
     }));
-    assert.match(html, /event-date font-mono text-sm leading-6 text-neutral-700/);
+    assert.match(html, /class="[^"]*\bevent-date\b[^"]*\btext-neutral-700\b/);
     assert.match(html, />Sign up now<\/a>/);
     assert.doesNotMatch(html, /Ongoing|past event|text-green-700/);
   }
+});
+
+test("registration uses semantic green and preserves custom labels", () => {
+  const RegistrationButton = loadComponent("RegistrationButton", {});
+  const standard = renderToStaticMarkup(React.createElement(RegistrationButton, { url: "https://example.com" }));
+  const custom = renderToStaticMarkup(React.createElement(RegistrationButton, { url: "https://example.com", text: "Join GitHub" }));
+  assert.match(standard, /bg-green-700 hover:bg-green-800/);
+  assert.match(standard, />Register now<\/a>/);
+  assert.match(custom, />Join GitHub<\/a>/);
 });
 
 test("frontmatter-only events omit the empty body, map and registration", () => {

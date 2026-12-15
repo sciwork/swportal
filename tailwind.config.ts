@@ -10,6 +10,12 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        discord: {
+          DEFAULT: "#5865F2",
+          hover: "#4752C4",
+        },
+      },
       fontFamily: {
         mono: ["var(--font-plex-mono)", "monospace"],
         yk: ["var(--font-yanone-kaffeesatz)", "sans-serif"],
