@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { CookieConsentValue } from "@/configurations/constants";
 import { getCookieConsent, setCookieConsent } from "@/utils/cookies";
 
@@ -33,7 +34,7 @@ export default function CookieBanner() {
             We use analytics cookies to understand how our site is used. Google
             Analytics loads only after you accept, starting on your next page
             load.{" "}
-            <a href="https://conf.sciwork.dev/code-of-conduct">Cookie Policy</a>
+            <Link href="/cookie-policy">Cookie Policy</Link>
           </p>
         </div>
         <div className="flex flex-wrap gap-3 font-mono text-sm font-medium">
@@ -42,14 +43,14 @@ export default function CookieBanner() {
             onClick={() => choose("rejected")}
             className="min-h-11 rounded-lg bg-neutral-200 px-4 text-neutral-950 hover:bg-neutral-300"
           >
-            Reject All
+            Reject Analytics
           </button>
           <button
             type="button"
             onClick={() => choose("accepted")}
             className="action min-h-11"
           >
-            Accept All
+            Accept Analytics
           </button>
         </div>
       </div>
