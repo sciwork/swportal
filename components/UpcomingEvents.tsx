@@ -1,45 +1,25 @@
 "use client";
 
-import clsx from "clsx";
-import EventCard from "@/components/EventCard";
-import { ArticleType } from "@/utils/collection";
-import { DayUtils } from "@/utils/date";
+import EventSection from "@/components/EventSection";
+import { useEventClock } from "@/components/useEventClock";
+import { nearestTimedEvent } from "@/utils/countdown";
+import { filterEvents } from "@/utils/eventFilters";
+import type { EventsData } from "@/utils/events";
 
-const UPCOMING_EVENTS_SIZE = 4;
-
-type Props = {
-  className?: string;
-  events: ArticleType[];
-};
-
-const UpcomingEvents = ({ className, events }: Props) => {
-  const currentDate = DayUtils.now();
-  const result: ArticleType[] = [];
-
-  for (const event of events) {
-    const eventDate = DayUtils.from(event.article.date);
-    
-    if (eventDate.isAfter(currentDate)) {
-      result.push(event);
-    } else {
-      break;
-    }
-  }
-
-  const upcomingEvents = result.reverse().slice(0, UPCOMING_EVENTS_SIZE);
-
-  if (upcomingEvents.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className={clsx("flex flex-col gap-4", className)}>
-      <h2 className="mb-5 text-center">Upcoming Events</h2>
-      {upcomingEvents.map((event: ArticleType, index: number) => (
-        <EventCard key={index} event={event} />
-      ))}
-    </div>
+export default function UpcomingEvents({ events, initialDate }: EventsData) {
+  const { today, now } = useEventClock(events, initialDate);
+  const upcoming = filterEvents(events, today, "", now).upcoming;
+  const visible = upcoming.slice(0, 3);
+  const nearest = nearestTimedEvent(
+    visible,
+    now ?? Date.parse(`${today}T00:00:00+08:00`),
   );
-};
-
-export default UpcomingEvents;
+  if (!upcoming.length) return null;
+  return (
+    <EventSection
+      events={visible}
+      nearest={nearest}
+      className="mb-12 border-b border-neutral-200"
+    />
+  );
+}

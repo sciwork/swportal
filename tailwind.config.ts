@@ -1,4 +1,3 @@
-import typography from "@tailwindcss/typography";
 import type { Config } from "tailwindcss";
 
 export default {
@@ -9,17 +8,18 @@ export default {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./utils/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  important: false,
-  separator: ":",
   theme: {
     extend: {
-      fontFamily: {
-        yk: ["var(--font-yanone-kaffeesatz)"],
+      colors: {
+        discord: {
+          DEFAULT: "#5865F2",
+          hover: "#4752C4",
+        },
       },
-      backgroundColor: {
-        "sciwork-footer": "#2D3748",
+      fontFamily: {
+        mono: ["var(--font-plex-mono)", "monospace"],
+        yk: ["var(--font-yanone-kaffeesatz)", "sans-serif"],
       },
     },
   },
-  plugins: [typography],
 } satisfies Config;

@@ -1,12 +1,23 @@
 import clsx from "clsx";
 import type { Viewport } from "next";
-import { Inter, Yanone_Kaffeesatz } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Yanone_Kaffeesatz } from "next/font/google";
+import { config } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
 import Container from "@/components/Container";
+import CookieBanner from "@/components/CookieBanner";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import Header, { HomeBanner } from "@/components/Header";
+import { siteUrl } from "@/utils/seo";
 import "./globals.css";
 
+config.autoAddCss = false;
+
 const inter = Inter({ subsets: ["latin"] });
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
+});
 
 const yanone = Yanone_Kaffeesatz({
   subsets: ["latin"],
@@ -17,8 +28,6 @@ const yanone = Yanone_Kaffeesatz({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export async function generateMetadata() {
@@ -28,11 +37,11 @@ export async function generateMetadata() {
       template: "sciwork - %s",
     },
     description: "Science, code, and open source.",
-    metadataBase: process.env.SITEURL && new URL(process.env.SITEURL),
+    metadataBase: new URL(siteUrl("/")),
     openGraph: {
       title: "sciwork",
       description: "science, code, and open source.",
-      url: process.env.SITEURL,
+      url: siteUrl("/"),
       siteName: "sciwork",
       locale: "en_US",
       type: "website",
@@ -79,15 +88,27 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
+        id="top"
         className={clsx(
           "relative flex min-h-screen w-full flex-col overscroll-none bg-white antialiased",
           inter.className,
           yanone.variable,
+          mono.variable,
         )}
       >
+        <a
+          href="#main-content"
+          className="sr-only left-4 top-4 z-50 rounded-lg bg-white px-4 py-3 font-mono text-sm font-medium text-neutral-950 focus:not-sr-only focus:fixed"
+        >
+          Skip to content
+        </a>
         <Header />
-        <Container as="main">{children}</Container>
+        <main id="main-content" tabIndex={-1}>
+          <HomeBanner />
+          <Container>{children}</Container>
+        </main>
         <Footer />
+        <CookieBanner />
       </body>
     </html>
   );

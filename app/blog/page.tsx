@@ -1,9 +1,12 @@
 import { Metadata } from "next";
 import BlogList from "@/components/BlogList";
 import { Collection } from "@/utils/collection";
+import { siteUrl } from "@/utils/seo";
 
 export const metadata: Metadata = {
-  title: "Blog",
+  alternates: { canonical: siteUrl("/blog") },
+  title: "blog",
+  description: "Read sciwork community updates and reports from meetups, coding sprints, and workshops.",
 };
 
 const Page: React.FC = async () => {

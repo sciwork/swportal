@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { access, readFile } from "node:fs/promises";
+import test from "node:test";
+import { pathToFileURL } from "node:url";
+
+test(
+  "swmailer reads the migrated sprint export",
+  { skip: !process.env.SWMAILER_PARSER },
+  () => {
+    const url = pathToFileURL("output/sprint/2026/11-taipei.html").href;
+    const output = execFileSync(
+      "python3",
+      [process.env.SWMAILER_PARSER, "--event-url", url],
+      { encoding: "utf8" },
+    );
+    assert.deepEqual(JSON.parse(output), {
+      event_url: url,
+      event_name: "scisprint 2026 Nov in Taipei",
+      event_date: "2026/11/07",
+      event_time: "10:00 - 17:00",
+      venue:
+        "Happ. 小樹屋｜香杉分館 501 (104 臺北市中山區集英里民權西路56號5樓)",
+      agenda: [
+        "10:00 - 10:30 Check-in",
+        "10:30 - 11:00 Project Introduction",
+        "11:00 - 12:00 Coding Session",
+        "12:00 - 13:30 Lunch Break",
+        "13:30 - 14:30 Coding Session",
+        "14:30 - 15:30 Group Discussion",
+        "15:30 - 16:30 Final Sprint",
+        "16:30 - 17:00 Closing",
+      ],
+      projects: [
+        "solvcon",
+        "Pydoc-zhtw",
+        "werilog",
+        "sciwork portal",
+        "pyLiteracy",
+      ],
+    });
+  },
+);
+
+test("exported sprint agenda retains swmailer row selectors and data attributes", async () => {
+  const html = await readFile("output/sprint/2026/03-taipei.html", "utf8");
+  const agenda = html.split('<h2 id="agenda"')[1]?.split("<h2 id=")[0];
+  assert.ok(agenda, "Agenda section must be present in exported HTML");
+  const rows = [
+    ...agenda.matchAll(/<div\s+data-agenda-row="true"\s+class="([^"]+)"/g),
+  ];
+  assert.equal(rows.length, 8);
+  for (const [, classes] of rows) {
+    const tokens = classes.split(/\s+/);
+    assert.ok(tokens.includes("flex-col"));
+    assert.ok(tokens.includes("lg:flex-row"));
+  }
+  assert.equal((agenda.match(/data-agenda-time="true"/g) ?? []).length, 8);
+  assert.equal((agenda.match(/data-agenda-session="true"/g) ?? []).length, 8);
+});
+
+test("exported articles reference their local images independently of the page URL", async () => {
+  for (const [page, images] of [
+    ["blog/2023/202312-conference-report", ["/conference/2023/talk-in-a-snapshot.webp"]],
+    ["training/2024/08-nasatops", [
+      "/training/2024/sciwork_closed_cohort_training.webp",
+      "/training/2024/TOPS-LinkedIn-Badge.webp",
+    ]],
+  ]) {
+    const html = await readFile(`output/${page}.html`, "utf8");
+    for (const image of images) {
+      assert.ok(html.includes(`src="${image}"`), `${page} should reference ${image}`);
+      assert.ok((await readFile(`output${image}`)).length > 0, `${image} should exist`);
+    }
+  }
+});
+
+test("seminar agenda includes parallel sessions and their details in exported HTML", async () => {
+  const html = await readFile("output/conference/2024/06-seminar.html", "utf8");
+  const agenda = html.split('<h2 id="agenda"')[1]?.split('<h2 id="talks-in-seminar"')[0];
+  assert.ok(agenda, "Agenda section must be present");
+  for (const text of ["09:30 - 10:00", "13:00 - 14:30", "15:00 - 16:30", "Room 1", "Room 2", "Room 3", "Talk", "Sprint", "Tutorial", "Kuan-Wei Chiu", "Quentin", "Chester Cheng", "Li-Hung Wang"]) {
+    assert.ok(agenda.includes(text), `Agenda must include ${text}`);
+  }
+  assert.match(agenda, /href="#coding-sprint"/);
+  assert.match(agenda, /href="#about-tutorial"/);
+});
+
+test("conference articles preserve meaningful headings and a single registration link", async () => {
+  const report = await readFile("output/blog/2023/202312-conference-report.html", "utf8");
+  assert.match(report, /sciwork 2023 Conference Report/);
+  assert.match(report, /Yung-Yu Chen/);
+  assert.match(report, /href="https:\/\/conf2023\.sciwork\.dev\/"/);
+  for (const id of ["event-album", "humble-data", "scientific-programming", "social-function", "technical-sharing", "humble-data-workshop", "more-code-and-results"]) {
+    assert.ok(report.includes(`<h2 id="${id}"`), `${id} must be a main section`);
+  }
+  const seminar = await readFile("output/conference/2024/06-seminar.html", "utf8");
+  for (const id of ["agenda", "talks-in-seminar", "coding-sprint", "about-tutorial"]) {
+    assert.ok(seminar.includes(`<h2 id="${id}"`), `${id} must be a main section`);
+  }
+  assert.ok(seminar.includes('<h2 id="project-list"'));
+  for (const id of ["modmesh", "sciwork-portal", "pydoc-zhtw", "pyliteracy"]) {
+    assert.ok(seminar.includes(`<h3 id="${id}"`), `${id} must be a project heading`);
+  }
+  const talks = seminar.split('<h2 id="talks-in-seminar"')[1]?.split('<h2 id="coding-sprint"')[0];
+  assert.ok(talks);
+  assert.doesNotMatch(talks, /: - Speaker/);
+  for (const name of ["Chun-Hsu Lai", "Chester", "Dr. Pochung Chen", "Dr. Ying-Jer Kao", "Kuan-Wei Chiu", "Quentin", "Li-Hung Wang"]) {
+    assert.ok(talks.includes(name), `Talks must include ${name}`);
+  }
+  assert.equal((seminar.match(/href="https:\/\/sciwork\.kktix\.cc\/events\/sciworkseminar-202406"/g) ?? []).length, 1);
+});
+
+test("external events appear in the listing without generating local detail pages", async () => {
+  const events = await readFile("output/events.html", "utf8");
+  const sitemap = await readFile("output/sitemap.xml", "utf8");
+  for (const [page, url] of [
+    ["2023/12-conference", "https://conf2023.sciwork.dev/"],
+    ["2024/12-conference", "https://conf2024.sciwork.dev/"],
+    ["2025/06-seminar", "https://seminar2025.sciwork.dev/"],
+    ["2025/12-conference", "https://conf2025.sciwork.dev/"],
+    ["2026/06-seminar", "https://seminar2026.sciwork.dev/"],
+    ["2026/12-conference", "https://conf2026.sciwork.dev/"],
+  ]) {
+    assert.ok(events.includes(url), `Events must include ${url}`);
+    assert.ok(!sitemap.includes(`/conference/${page}`), `Sitemap must exclude ${page}`);
+    await assert.rejects(access(`output/conference/${page}.html`), { code: "ENOENT" });
+  }
+  assert.ok(sitemap.includes("/blog/2023/202312-conference-report"));
+  await access("output/blog/2023/202312-conference-report.html");
+  assert.ok(sitemap.includes("/blog/2024/202401-review"));
+  await access("output/blog/2024/202401-review.html");
+});
