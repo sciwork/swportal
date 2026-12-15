@@ -59,11 +59,12 @@ snippet:
 
 .. code-block:: html
 
-  <script src="/ga-destroyer.js"></script>
+  <script src="/ga-destroyer.js" data-measurement-id="YOUR_GA_MEASUREMENT_ID"></script>
 
 Do not keep a separate GA or Google Tag Manager snippet: it could send requests
-before consent. The script loads GA measurement ID ``YOUR_GA_MEASUREMENT_ID`` only on
-page loads after the visitor accepts. Verify first-visit, accept, and reject
+before consent. Set the production measurement ID in the Netlify snippet, not
+in the repository. The script loads GA only on page loads after the visitor
+accepts and only when a valid measurement ID is configured. Verify first-visit, accept, and reject
 behavior in production before cancelling CookieYes. Deploy previews and local
 development do not show the banner unless the snippet is explicitly injected.
 
@@ -97,8 +98,17 @@ To add a new blog entry, the branch name should be
 New event entries
 -----------------
 
-To add a new evnet entry, the branch name should be
+To add a new event entry, the branch name should be
 ``feature/event/entry-name``.
+
+Create an MDX file in the appropriate ``contents/`` event directory.
+Use a descriptive title and quoted start date in the frontmatter. Add
+the time, venue, registration URL, and map URLs when available. Write
+the agenda and event-specific content in the body. The website generates
+the repeated event details from the frontmatter.
+
+See `Creating Event Articles <contents/README.md>`__ for an example,
+the supported fields, and sprint compatibility with swmailer.
 
 Bugfix
 ------
@@ -111,3 +121,5 @@ Writing content
 
 For detailed instructions on how to write and organize content for this website,
 please refer to `contents/README.md <contents/README.md>`__.
+The website's visual conventions are documented in
+`DESIGN.md <DESIGN.md>`__.
