@@ -156,7 +156,7 @@ export default function EventList({ events, initialDate }: EventsData) {
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h1 className="index-title">
-          Events<span>.</span>
+          events<span>.</span>
         </h1>
         <span role="status" className="font-mono text-sm text-neutral-600">
           {count} {count === 1 ? "event" : "events"}

@@ -5,7 +5,7 @@ import FlickrPhoto from "@/components/FlickrPhoto";
 
 export const metadata: Metadata = {
   alternates: { canonical: siteUrl("/project") },
-  title: "Projects",
+  title: "projects",
   description: "Explore open source software and learning resources developed by the sciwork community.",
 };
 
@@ -15,7 +15,7 @@ const Page: React.FC = () => {
       <div className="mb-12 grid items-center gap-6 md:grid-cols-2">
         <div>
           <h1 className="index-title">
-            Projects<span>.</span>
+            projects<span>.</span>
           </h1>
           <p className="max-w-sm text-lg">
             Explore the open source projects we work on together at sciwork

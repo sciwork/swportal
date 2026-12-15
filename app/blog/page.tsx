@@ -5,7 +5,7 @@ import { siteUrl } from "@/utils/seo";
 
 export const metadata: Metadata = {
   alternates: { canonical: siteUrl("/blog") },
-  title: "Blog",
+  title: "blog",
   description: "Read sciwork community updates and reports from meetups, coding sprints, and workshops.",
 };
 

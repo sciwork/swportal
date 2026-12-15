@@ -4,7 +4,7 @@ import FlickrPhoto from "@/components/FlickrPhoto";
 import { siteUrl } from "@/utils/seo";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "about",
   description: "Meet the organizers of sciwork, a community for scientific computing and open source software.",
   alternates: { canonical: siteUrl("/about") },
 };
@@ -13,7 +13,7 @@ const Page: React.FC = () => {
   return (
     <>
       <h1 className="index-title">
-        About<span>.</span>
+        about<span>.</span>
       </h1>
       <FlickrPhoto
         photo="conference"

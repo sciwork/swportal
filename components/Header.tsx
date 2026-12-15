@@ -11,10 +11,10 @@ import ExternalLink from "@/components/ExternalLink";
 import icon from "@/assets/android-chrome-192x192.webp";
 
 const links = {
-  events: "Events",
-  project: "Projects",
-  blog: "Blog",
-  about: "About",
+  events: "events",
+  project: "projects",
+  blog: "blog",
+  about: "about",
 };
 
 export default function Header() {
@@ -89,7 +89,7 @@ export default function Header() {
               className="inline-flex min-h-11 items-center whitespace-nowrap font-mono text-xs font-medium text-white no-underline sm:text-sm"
             >
               <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5865F2] px-2 transition-colors hover:bg-indigo-600 sm:gap-2 sm:px-3">
-                <FontAwesomeIcon icon={faDiscord} className="text-sm" /> Join us
+                <FontAwesomeIcon icon={faDiscord} className="text-sm" /> join us
               </span>
             </ExternalLink>
             <button

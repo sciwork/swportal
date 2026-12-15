@@ -11,7 +11,7 @@ export default function BlogList({ blogs }: { blogs: ArticleType[] }) {
   return (
     <>
       <h1 className="index-title">
-        Blog<span>.</span>
+        blog<span>.</span>
       </h1>
       <div className="grid gap-10 md:grid-cols-2">
         {blogs.map(({ article, params }, index) => {
