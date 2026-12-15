@@ -139,6 +139,43 @@ test("TOC includes mixed heading levels in order and tracks the active section",
   }
 });
 
+test("blog TOC includes two sections while the event default requires four", () => {
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  const headings = ["first", "second"].map((id) => ({
+    id, tagName: "H2", textContent: id,
+    getBoundingClientRect: () => ({ top: 0 }),
+  }));
+  let requestedId;
+  globalThis.document = {
+    getElementById: (id) => { requestedId = id; return { querySelectorAll: () => headings }; },
+    documentElement: { scrollHeight: 2000 },
+  };
+  globalThis.window = {
+    scrollY: 0, innerHeight: 800,
+    addEventListener: () => {}, removeEventListener: () => {},
+  };
+  try {
+    const blog = navigation();
+    const props = { bodyId: "blog-body", minSections: 2 };
+    blog.render(blog.EventTOC, props);
+    blog.runEffects();
+    assert.equal(requestedId, "blog-body");
+    assert.equal(blog.render(blog.EventTOC, props).props.children.length, 2);
+    headings.pop();
+    blog.render(blog.EventTOC, { ...props, minSections: 3 });
+    blog.runEffects();
+    assert.equal(blog.render(blog.EventTOC, { ...props, minSections: 3 }), null);
+    const event = navigation();
+    event.render(event.EventTOC, {});
+    event.runEffects();
+    assert.equal(event.render(event.EventTOC, {}), null);
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.document = previousDocument;
+  }
+});
+
 test("event detail passes its collection to the back link", () => {
   const { default: EventDetail } = loadComponent("EventDetail", {
     "@/components/Content": { RawContent: () => null },

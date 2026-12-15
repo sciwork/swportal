@@ -87,12 +87,19 @@ export function EventHeader({
   );
 }
 
-export function EventTOC() {
+export function EventTOC({ bodyId = "event-body", minSections = 4 }: {
+  bodyId?: string;
+  minSections?: number;
+} = {}) {
   const [sections, setSections] = useState<HTMLElement[]>([]);
   const [active, setActive] = useState("");
   useEffect(() => {
-    const body = document.getElementById("event-body");
-    if (!body) return;
+    const body = document.getElementById(bodyId);
+    if (!body) {
+      setSections([]);
+      setActive("");
+      return;
+    }
     const headings = Array.from(
       body.querySelectorAll<HTMLElement>(":scope > :is(h1,h2,h3,h4,h5,h6)[id]"),
     );
@@ -104,7 +111,11 @@ export function EventTOC() {
         ? heading.tagName === "H1" || heading.tagName === "H2"
         : heading.tagName === headings[0]?.tagName,
     );
-    if (main.length < 4) return;
+    if (main.length < minSections) {
+      setSections([]);
+      setActive("");
+      return;
+    }
     setSections(main);
     function update() {
       const bottom =
@@ -122,7 +133,7 @@ export function EventTOC() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [bodyId, minSections]);
   if (!sections.length) return null;
   const links = sections.map((h) => (
     <a

@@ -97,8 +97,15 @@
   .event-date ul {
     @apply m-0 flex list-none flex-wrap gap-x-5;
   }
+  .event-layout:has(nav),
+  .article-toc-layout {
+    @apply lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(12rem,1fr)] lg:gap-12;
+  }
   .event-layout:has(nav) {
-    @apply lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(12rem,1fr)] lg:gap-12 lg:pt-8;
+    @apply lg:pt-8;
+  }
+  .article-toc-layout > aside > nav {
+    @apply static max-h-none overflow-visible;
   }
   .event-layout .reading {
     @apply leading-7 md:leading-8;

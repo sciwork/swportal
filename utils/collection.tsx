@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import constants from "@/configurations/constants";
 import { RawContent } from "@/components/Content";
 import EventDetail from "@/components/EventDetail";
+import { EventTOC } from "@/components/EventNavigation";
 import JsonLd from "@/components/JsonLd";
 import { DayUtils } from "@/utils/date";
 import * as markdown from "@/utils/markdown";
@@ -205,33 +206,36 @@ export const buildCollection = (
         <h1 className="mb-7 mt-5 max-w-5xl text-balance text-4xl leading-[1.1] md:text-5xl">
           {articleData.title}
         </h1>
-        <div className="grid gap-8 border-t border-neutral-300 pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
-          <aside className="flex flex-col gap-3 border-l-2 border-red-600 pl-5 text-sm lg:sticky lg:top-28 lg:self-start">
-            {showDate && (
-              <div className="font-mono uppercase tracking-wide text-neutral-950">
-                <time dateTime={date.format("YYYY-MM-DD")}>
-                  {date.format(DayUtils.displayFormat)} ({date.format("ddd")})
-                </time>
-                {endDate && (
-                  <>
-                    {" "}
-                    –{" "}
-                    <time dateTime={endDate.format("YYYY-MM-DD")}>
-                      {endDate.format(DayUtils.displayFormat)} (
-                      {endDate.format("ddd")})
-                    </time>
-                  </>
-                )}
-              </div>
-            )}
-            {showAuthor && articleData.author && (
-              <span>By {articleData.author}</span>
-            )}
-            {articleData.eventTime && <span>{articleData.eventTime}</span>}
-            {articleData.location && <span>{articleData.location}</span>}
-          </aside>
-          <div className="reading max-w-3xl">
-            <RawContent content={articleData.content} />
+        <div className="border-t border-neutral-300 pt-8">
+          <div className="article-toc-layout">
+            <aside className="mb-8 flex flex-col items-start gap-3 text-sm lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:mb-0 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto">
+              {showDate && (
+                <div className="font-mono text-neutral-950">
+                  <time dateTime={date.format("YYYY-MM-DD")}>
+                    {date.format(DayUtils.displayFormat)} ({date.format("ddd")})
+                  </time>
+                  {endDate && (
+                    <>
+                      {" "}
+                      –{" "}
+                      <time dateTime={endDate.format("YYYY-MM-DD")}>
+                        {endDate.format(DayUtils.displayFormat)} (
+                        {endDate.format("ddd")})
+                      </time>
+                    </>
+                  )}
+                </div>
+              )}
+              {showAuthor && articleData.author && (
+                <span>By {articleData.author}</span>
+              )}
+              {articleData.eventTime && <span>{articleData.eventTime}</span>}
+              {articleData.location && <span>{articleData.location}</span>}
+              <EventTOC bodyId="blog-body" minSections={2} />
+            </aside>
+            <div className="reading max-w-3xl" id="blog-body">
+              <RawContent content={articleData.content} />
+            </div>
           </div>
         </div>
       </article>
