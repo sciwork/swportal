@@ -7,7 +7,7 @@ type Props = {
 const Container = ({ as: Component = "div", className, children }: Props) => {
   return (
     <Component className={className}>
-      <div className="container mx-auto max-w-6xl break-words p-10 text-gray-800">
+      <div className="shell break-words pb-12 pt-8 leading-relaxed text-neutral-700 md:pb-16 md:pt-10">
         {children}
       </div>
     </Component>

@@ -2,118 +2,196 @@
 @tailwind components;
 @tailwind utilities;
 
-.nav_icon.open span:nth-child(1) {
-  transform: translateY(0.5rem) rotate(45deg);
-}
-
-.nav_icon.open span:nth-child(3) {
-  transform: translateY(-0.5rem) rotate(-45deg);
-}
-
-.nav_icon.open span:nth-child(2) {
-  transform: scale(0);
-}
-
-.nav_icon .bar {
-  height: 0.1rem;
-  margin: 0.4rem 0;
-}
-
 @layer base {
+  :target {
+    scroll-margin-top: 6rem;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-red-500;
+  }
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: "Yanone Kaffeesatz", arial, serif;
+    @apply mb-3 mt-9 font-yk font-medium leading-tight text-neutral-950;
   }
   h1 {
-    @apply text-6xl mb-1 mt-4;
+    @apply text-3xl md:text-4xl;
   }
   h2 {
-    @apply text-5xl mb-1 mt-4;
+    @apply text-2xl md:text-3xl;
   }
   h3 {
-    @apply text-4xl mb-1 mt-4;
+    @apply text-xl md:text-2xl;
   }
   h4 {
-    @apply text-3xl mb-1 mt-4;
+    @apply text-lg md:text-xl;
   }
-  h5 {
-    @apply text-2xl mb-1 mt-4;
-  }
-  h6 {
-    @apply text-xl mb-1 mt-4;
-  }
-
-  table {
-    @apply table-auto border-collapse border-0;
-  }
-
-  table {
-    text-indent: 5;
-    /* 1 */
-    border-color: inherit;
-    /* 2 */
-    border-collapse: collapse;
-    /* 3 */
-    border: solid #f74848;
-  }
-
-  th {
-    background-color: #f74848;
-    border: solid #cc0000;
-    color: #ffffff;
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  th > :nth-child(0) {
-    width: 10%;
-  }
-
-  td {
-    background-color: #ffffff;
-    text-align: center;
-    padding: 1rem;
-    vertical-align: top;
-  }
-
-  h1:hover .headerlink,
-  h2:hover .headerlink,
-  h3:hover .headerlink,
-  h4:hover .headerlink,
-  h5:hover .headerlink,
-  h6:hover .headerlink {
-    @apply visible;
-  }
-  .headerlink {
-    @apply invisible pl-1 text-lg no-underline;
-  }
-  :target {
-    padding-top: 88px;
-    margin-top: -88px;
-  }
-
-  a {
-    @apply text-red-600 underline;
-  }
-
-  ol,
-  ul {
-    margin: 1em 0 1em 2em;
-  }
-
-  ol {
-    list-style: decimal;
-  }
-
-  ul {
-    list-style: disc;
-  }
-
   p {
     @apply my-4;
+  }
+  a {
+    @apply text-red-700 underline underline-offset-4;
+  }
+  ol,
+  ul {
+    @apply my-4 ml-6;
+  }
+  ol {
+    @apply list-decimal;
+  }
+  ul {
+    @apply list-disc;
+  }
+  table {
+    @apply block w-full overflow-x-auto text-left text-sm;
+  }
+  th {
+    @apply bg-neutral-950 text-white;
+  }
+  th,
+  td {
+    @apply border-b border-neutral-200 px-4 py-3 align-top;
+  }
+  tbody tr:nth-child(even) {
+    @apply bg-neutral-50;
+  }
+  pre {
+    @apply overflow-x-auto rounded-lg bg-neutral-950 p-5 text-sm text-neutral-100;
+  }
+  code {
+    @apply font-mono;
+  }
+}
+
+@layer components {
+  .index-title {
+    @apply m-0 mb-5 text-[2.5rem] font-semibold leading-[1.1] md:mb-6 md:text-[3.5rem];
+  }
+  .index-title span {
+    @apply text-red-600;
+  }
+  .reading {
+    @apply min-w-0 leading-8 text-neutral-700 md:text-lg md:leading-8;
+  }
+  .reading > :first-child {
+    @apply mt-0;
+  }
+  .reading :is(h1, h2) {
+    @apply mb-4 mt-10 text-[1.75rem] md:mt-12 md:text-4xl;
+  }
+  .reading h3 {
+    @apply text-2xl md:text-[1.75rem];
+  }
+  .reading img {
+    @apply h-auto max-w-full rounded-lg;
+  }
+  .event-detail {
+    overflow-wrap: anywhere;
+  }
+  .event-date :is(h1, h2) {
+    @apply sr-only;
+  }
+  .event-date ul {
+    @apply m-0 flex list-none flex-wrap gap-x-5;
+  }
+  .event-layout:has(nav),
+  .article-toc-layout {
+    @apply lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(12rem,1fr)] lg:gap-12;
+  }
+  .event-layout:has(nav) {
+    @apply lg:pt-8;
+  }
+  .article-toc-layout > aside > nav {
+    @apply static max-h-none overflow-visible;
+  }
+  .event-layout .reading {
+    @apply leading-7 md:leading-8;
+  }
+  .event-layout .reading :is(h1, h2) {
+    @apply mb-3 mt-9 text-[1.75rem] md:mt-12 md:text-4xl;
+  }
+  .event-layout .reading h3 {
+    @apply mt-7 text-2xl md:text-[1.75rem];
+  }
+  .event-layout .reading > :first-child {
+    @apply mt-6 lg:mt-8;
+  }
+  .event-layout nav + .reading > :first-child {
+    @apply lg:mt-0;
+  }
+  .event-layout .reading :is(p, ul, ol) {
+    @apply my-3 md:my-4;
+  }
+  .event-layout .reading li + li {
+    @apply mt-1;
+  }
+  .event-layout .reading :is(th, td) {
+    @apply px-2 py-2 md:px-4 md:py-3;
+  }
+  .event-layout .reading img {
+    @apply rounded;
+  }
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-16;
+  }
+  .action {
+    @apply inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-red-600 px-5 py-3 font-mono text-sm font-medium text-white no-underline transition-colors hover:bg-red-700 md:text-base;
+  }
+  .action-link {
+    @apply inline-flex min-h-11 items-center gap-2 font-mono text-sm font-medium text-red-700 no-underline hover:underline md:text-base;
+  }
+  .home-story {
+    @apply grid items-start gap-6 lg:grid-cols-[2fr_3fr] lg:gap-16;
+  }
+  .home-story h2 {
+    @apply m-0 text-4xl leading-tight md:text-5xl;
+  }
+  .home-story p {
+    @apply m-0 text-base leading-7 md:text-lg md:leading-8;
+  }
+  .home-story p + p {
+    @apply mt-5;
+  }
+  .people,
+  .projects {
+    @apply grid gap-x-12 leading-8 lg:grid-cols-[1fr_2fr];
+  }
+  .people h2,
+  .projects h2 {
+    @apply col-span-full mb-5 mt-10 text-4xl;
+  }
+  .people h3,
+  .people p {
+    @apply m-0 lg:border-t lg:border-neutral-300 lg:pt-7;
+  }
+  .people h3 {
+    @apply border-t pt-6 text-3xl md:text-4xl;
+  }
+  .people p {
+    @apply pb-8 pt-3;
+  }
+  .projects h2 {
+    @apply mb-4 mt-6 border-t border-neutral-300 pt-6 text-3xl first:mt-0 md:text-4xl;
+  }
+  .projects > div {
+    @apply col-span-full flex-wrap gap-y-2 font-mono text-sm;
+  }
+  .projects ul {
+    @apply m-0 mb-4 list-none leading-7;
+  }
+  .projects p {
+    @apply mt-0 lg:col-start-2;
+  }
+  .reading table {
+    @apply border-t-2 border-neutral-950;
+  }
+  .reading th {
+    @apply bg-white font-mono text-xs uppercase tracking-widest text-neutral-600;
+  }
+  .reading td:first-child {
+    @apply font-mono text-red-700;
   }
 }

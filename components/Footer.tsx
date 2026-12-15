@@ -1,160 +1,85 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { faDiscord, faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faEnvelope } from "@fortawesome/free-regular-svg-icons";
+import {
+  faDiscord,
+  faFacebook,
+  faFlickr,
+  faGithub,
+  faInstagram,
+  faLinkedin,
+  faThreads,
+  faXTwitter,
+} from "@fortawesome/free-brands-svg-icons";
+import { faArrowUp, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import iconImg from "@/assets/android-chrome-192x192.webp";
+import ExternalLink from "@/components/ExternalLink";
 
-const Footer: React.FC = () => {
+const groups = {
+  Community: {
+    Organizers: [faUsers, "/about#organizers"],
+    Discord: [faDiscord, "https://discord.gg/6MAkFrD"],
+    GitHub: [faGithub, "https://github.com/sciwork"],
+    Flickr: [faFlickr, "https://www.flickr.com/photos/sciwork/"],
+  },
+  "Follow us": {
+    Instagram: [faInstagram, "https://www.instagram.com/sciworkdev/"],
+    Threads: [faThreads, "https://www.threads.com/@sciworkdev"],
+    Facebook: [faFacebook, "https://www.facebook.com/sciworkdev/"],
+    "X (Twitter)": [faXTwitter, "https://x.com/sciwork"],
+    LinkedIn: [faLinkedin, "https://www.linkedin.com/company/sciwork/"],
+  },
+} as const;
+
+export default function Footer() {
   return (
-    <footer className="bg-sciwork-footer mt-auto flex flex-col text-white">
-      <div className="flex-grow container mx-auto my-4 px-2 py-4">
-        <div className="grid grid-cols-1 justify-center gap-4 sm:grid-cols-2 sm:text-left lg:grid-cols-4">
-          <div className="flex sm:items-start">
-            <Image
-              className="mr-8 mt-3 inline h-12 w-12"
-              src={iconImg}
-              alt="sciwork icon"
-            />
-            <h2>sciwork</h2>
+    <footer id="contact-us" className="mt-auto bg-neutral-950 text-white">
+      <div className="shell">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-y border-white/15 py-10 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-full md:col-span-1">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3 font-yk text-5xl text-white no-underline"
+            >
+              sciwork
+            </Link>
+            <p className="mb-0 text-sm text-neutral-400">
+              science, code, and open source.
+            </p>
+            <a
+              href="mailto:contact@sciwork.dev"
+              className="text-sm text-neutral-200 no-underline hover:underline"
+            >
+              contact@sciwork.dev
+            </a>
           </div>
-
-          <div className="flex flex-col">
-            <h3 className="mb-2 text-red-800">activity</h3>
-            <div className="pl-2">
-              <Link href="/meetup" className="block text-white no-underline">
-                meetup
-              </Link>
-              <Link href="/scitalks" className="block text-white no-underline">
-                scitalks
-              </Link>
-              <Link href="/sprint" className="block text-white no-underline">
-                sprint
-              </Link>
-              <Link
-                href="/conference"
-                className="block text-white no-underline"
-              >
-                conference & seminar
-              </Link>
-            </div>
-            <h3 className="mb-1 mt-1 text-red-800">about</h3>
-            <div className="pl-2">
-              <Link
-                href="/about#organizers"
-                className="block text-white no-underline"
-              >
-                organizers
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex flex-col">
-            <h3 className="text-red-800">project</h3>
-            <div className="pl-2">
-              <Link
-                href="/project#solvcon"
-                className="block text-white no-underline"
-              >
-                solvcon
-              </Link>
-              <Link
-                href="/project#python-official-documents-translation-zh-tw"
-                className="block text-white no-underline"
-              >
-                Python Docs Translation
-              </Link>
-              <Link
-                href="/project#sciwork-portal"
-                className="block text-white no-underline"
-              >
-                sciwork portal
-              </Link>
-              <Link
-                href="/project#pyliteracy"
-                className="block text-white no-underline"
-              >
-                pyLiteracy
-              </Link>
-              <Link
-                href="/project#utensor"
-                className="block text-white no-underline"
-              >
-                uTensor
-              </Link>
-              <Link
-                href="/project#cytnx"
-                className="block text-white no-underline"
-              >
-                Cytnx
-              </Link>
-              <Link
-                href="/project#commitizen-tools"
-                className="block text-white no-underline"
-              >
-                Commitizen-Tools
-              </Link>
-              <Link
-                href="/project#owlsense_any_place"
-                className="block text-white no-underline"
-              >
-                OwlSense_Any_Place
-              </Link>
-              <Link
-                href="/project#bbgo"
-                className="block text-white no-underline"
-              >
-                BBGO
-              </Link>
-              <Link
-                href="/project#rotorbench"
-                className="block text-white no-underline"
-              >
-                RotorBench
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex flex-col">
-            <h3 id="contact-us" className="text-red-800">contact us</h3>
-            <div className="pl-2">
-              <Link
-                href="mailto:contact@sciwork.dev"
-                className="block text-white no-underline"
-              >
-                <FontAwesomeIcon icon={faEnvelope} className="mr-1" />
-                contact@sciwork.dev
-              </Link>
-              <Link
-                href="https://github.com/sciwork/swportal"
-                className="block text-white no-underline"
-              >
-                <FontAwesomeIcon icon={faGithub} className="mr-1" />
-                github.com/sciwork/swportal
-              </Link>
-              <div className="mt-4 flex flex-row gap-4">
-                <div className="mr-4 flex h-full w-full items-center justify-center rounded-lg border-2 border-white px-6 py-4">
-                  <Link
-                    href="https://discord.gg/6MAkFrD"
-                    className="flex h-full flex-col items-center justify-center px-2 text-white no-underline"
+          {Object.entries(groups).map(([title, links]) => (
+            <div
+              key={title}
+              className="flex flex-col items-start gap-3 font-mono text-sm"
+            >
+              <h2 className="m-0 mb-2 font-mono text-xs uppercase tracking-widest text-neutral-400 md:text-sm">
+                {title}
+              </h2>
+              {Object.entries(links).map(([label, [icon, href]]) => {
+                const Component = href.startsWith("https://") ? ExternalLink : Link;
+                return (
+                  <Component
+                    key={href}
+                    href={href}
+                    className="flex items-center gap-2 text-neutral-300 no-underline hover:text-white"
                   >
-                    <span className="mb-4">Join us on Discord!</span>
-                    <FontAwesomeIcon
-                      icon={faDiscord}
-                      className="text-white"
-                      style={{ fontSize: "3rem" }}
-                    />
-                  </Link>
-                </div>
-              </div>
+                    <FontAwesomeIcon icon={icon} fixedWidth /> {label}
+                  </Component>
+                );
+              })}
             </div>
-          </div>
+          ))}
+        </div>
+        <div className="flex justify-end py-6 font-mono text-xs">
+          <a href="#top" className="text-white no-underline">
+            Back to top <FontAwesomeIcon icon={faArrowUp} />
+          </a>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

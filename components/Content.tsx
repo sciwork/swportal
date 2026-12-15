@@ -1,12 +1,13 @@
 import { MDXRemote } from "next-mdx-remote-client/rsc";
 import path from "path/posix";
-import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
+import type { remark } from "remark";
+import remarkGfm from "remark-gfm";
 import constants from "@/configurations/constants";
 import AgendaTable from "@/components/AgendaTable";
 import Map from "@/components/Map";
-import TagIcon from "@/components/icons/TagIcon";
 import RegistrationButton from "@/components/RegistrationButton";
+import TagIcon from "@/components/icons/TagIcon";
 import * as markdown from "@/utils/markdown";
 
 const components = {
@@ -16,10 +17,33 @@ const components = {
   RegistrationButton,
 };
 
+// Legacy Flickr embeds add a clickable overlay after the page loads.
+function staticFlickrPhotos() {
+  type Root = ReturnType<typeof remark.parse>;
+  function visit(node: Root | Root["children"][number]) {
+    if (node.type === "mdxJsxFlowElement") {
+      const embed = node.attributes.some(
+        (attr) =>
+          attr.type === "mdxJsxAttribute" &&
+          ((node.name === "a" && attr.name === "data-flickr-embed") ||
+            (node.name === "script" &&
+              attr.name === "src" &&
+              attr.value === "//embedr.flickr.com/assets/client-code.js")),
+      );
+      if (embed) {
+        node.name = null;
+        node.attributes = [];
+      }
+    }
+    if ("children" in node) node.children.forEach(visit);
+  }
+  return visit;
+}
+
 const options = {
   disableImports: true,
   mdxOptions: {
-    remarkPlugins: [remarkGfm],
+    remarkPlugins: [remarkGfm, staticFlickrPhotos],
     rehypePlugins: [rehypeSlug],
   },
 };

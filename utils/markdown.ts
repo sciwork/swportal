@@ -26,9 +26,16 @@ export type FrontmatterType = {
   title?: string;
   author?: string;
   url?: string;
+  externalUrl?: string;
   description?: string;
   location?: string;
+  address?: string;
+  registration?: string;
+  mapUrl?: string;
+  mapEmbed?: string;
   eventTime?: string;
+  eventDate?: string;
+  endDate?: string;
 };
 
 export const read = async (filePath: string) => {
