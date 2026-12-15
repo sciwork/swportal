@@ -21,6 +21,13 @@ test("unions selections within a filter and intersects different filters", () =>
   assert.deepEqual(past, [events[3]]);
 });
 
+test("both statuses include all matching events and remain independently selected", () => {
+  const result = filterEvents(events, "2026-01-01", "?type=meetup&status=past&status=upcoming");
+  assert.deepEqual(result.selected.status, ["upcoming", "past"]);
+  assert.deepEqual(result.upcoming, [events[1]]);
+  assert.deepEqual(result.past, [events[3]]);
+});
+
 test("includes the last conference day and preserves single-value links", () => {
   const query = "?type=conference&status=upcoming";
   assert.deepEqual(filterEvents(events, "2025-12-14", query).upcoming, [

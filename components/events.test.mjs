@@ -11,7 +11,7 @@ import { filterEvents } from "../utils/eventFilters.ts";
 const require = createRequire(import.meta.url);
 const now = Date.parse("2026-01-01T00:00:00Z");
 
-function loadComponent(name, dependencies) {
+function loadComponent(name, dependencies, exportName = "default") {
   const source = readFileSync(new URL(`${name}.tsx`, import.meta.url), "utf8");
   const code = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
@@ -19,8 +19,51 @@ function loadComponent(name, dependencies) {
   const loaded = { exports: {} };
   const resolve = (id) => dependencies[id] ?? require(id);
   new Function("require", "module", "exports", code)(resolve, loaded, loaded.exports);
-  return loaded.exports.default;
+  return loaded.exports[exportName];
 }
+
+test("event detail registration and date have the same styling for all dates", () => {
+  const EventHeader = loadComponent("EventNavigation", {
+    "next/link": { default: () => null, __esModule: true },
+    "@/components/RegistrationButton": { default: ({ url, text, className }) => React.createElement("a", { href: url, className }, text), __esModule: true },
+    "@/utils/date": { DayUtils: { from: (date) => ({ format: () => date }) } },
+  }, "EventHeader");
+  for (const date of ["2020-01-01", "2099-01-01"]) {
+    const html = renderToStaticMarkup(React.createElement(EventHeader, {
+      events: [{ date }], registration: "https://example.com",
+    }));
+    assert.match(html, /event-date font-mono text-sm leading-6 text-neutral-700/);
+    assert.match(html, />Sign up now<\/a>/);
+    assert.doesNotMatch(html, /Ongoing|past event|text-green-700/);
+  }
+});
+
+test("frontmatter-only events omit the empty body, map and registration", () => {
+  const EventDetail = loadComponent("EventDetail", {
+    "@/components/Content": { RawContent: () => assert.fail("Empty MDX") },
+    "@/components/EventNavigation": {
+      BackToEvents: () => null,
+      EventHeader: ({ events, registration }) => {
+        assert.equal(events[0].date, "2026-12-18");
+        assert.equal(registration, undefined);
+        return null;
+      },
+      EventTOC: () => null,
+    },
+    "@/components/Map": { default: () => assert.fail("No map") },
+    "@/utils/date": { DayUtils: {
+      from: (date) => ({ format: () => date }),
+      taipeiDate: () => "2026-01-01",
+    } },
+  });
+  const html = renderToStaticMarkup(React.createElement(EventDetail, {
+    collection: "scitalks",
+    params: { year: "2026", article: "1218-taipei" },
+    article: { date: "2026-12-18", title: "Full event title", content: "\n" },
+  }));
+  assert.match(html, /Full event title/);
+  assert.doesNotMatch(html, /<h2|venue|iframe/);
+});
 
 test("home keeps the first three events and selects a countdown only among them", () => {
   const UpcomingEvents = loadComponent("UpcomingEvents", {

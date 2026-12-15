@@ -50,6 +50,7 @@ export function articleStructuredData(
     endDate?: unknown;
     eventTime?: string;
     location?: string;
+    address?: string;
     author?: unknown;
     content?: string;
   },
@@ -81,7 +82,7 @@ export function articleStructuredData(
     };
   }
 
-  // Other collections may use publication dates, so require a matching body date.
+  // Legacy timestamps can be publication dates. New events use a date-only start and eventTime.
   const candidate = dateOnly(article.date);
   const parts = candidate?.split("-").map(Number);
   const months = [
@@ -106,7 +107,8 @@ export function articleStructuredData(
     ).test(article.content ?? "");
   const startDate =
     dateOnly(article.eventDate) ??
-    (collection === "sprint" || (article.eventTime && bodyConfirmsDate)
+    (collection === "sprint" ||
+    (article.eventTime && (candidate === article.date || bodyConfirmsDate))
       ? candidate
       : undefined);
   if (!startDate || /\breport\b/i.test(article.title)) return undefined;
@@ -133,7 +135,7 @@ export function articleStructuredData(
       : undefined,
     location:
       article.location && !/gather\.town|somewhere/i.test(article.location)
-        ? { "@type": "Place", name: article.location }
+        ? { "@type": "Place", name: article.location, address: article.address }
         : undefined,
   };
 }

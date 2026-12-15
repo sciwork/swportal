@@ -16,7 +16,7 @@ import { filterEvents } from "@/utils/eventFilters";
 import type { EventsData } from "@/utils/events";
 
 const pageSize = 12;
-const groups = ["type", "year"] as const;
+const groups = ["type", "year", "status"] as const;
 const label = (value: string) =>
   value === "conference" ? "conference & seminar" : value;
 
@@ -48,10 +48,8 @@ function CheckboxGroup({
       ref={root}
       className="relative min-w-0"
       onBlur={(e) => {
-        // Clicking a label briefly clears focus before focusing its checkbox.
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
           setOpen(false);
-        }
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -85,7 +83,7 @@ function CheckboxGroup({
         role="group"
         aria-labelledby={`${name}-label`}
         id={`${name}-choices`}
-        className={`grid grid-cols-2 gap-x-2 border-t border-neutral-200 md:absolute md:top-full md:z-10 md:mt-1 md:max-h-72 md:w-full md:grid-cols-1 md:overflow-y-auto md:rounded-md md:border md:bg-white md:p-1 md:shadow-lg ${open ? "md:grid" : "md:hidden"}`}
+        className={`grid grid-cols-2 gap-x-2 border-t border-neutral-200 md:absolute md:top-full md:z-10 md:mt-1 md:max-h-72 md:w-full md:grid-cols-1 md:overflow-y-auto md:rounded-md md:border md:bg-white md:p-1 ${name === "year" ? "min-[360px]:max-md:grid-cols-3" : ""} ${open ? "md:grid" : "md:hidden"}`}
       >
         {values.map((value) => (
           <label
@@ -109,6 +107,7 @@ function CheckboxGroup({
 }
 
 export default function EventList({ events, initialDate }: EventsData) {
+  const filterTrigger = useRef<HTMLButtonElement>(null);
   const { today, now } = useEventClock(events, initialDate);
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(pageSize);
@@ -128,21 +127,25 @@ export default function EventList({ events, initialDate }: EventsData) {
     search,
     now,
   );
-  const nearest = nearestTimedEvent(
-    upcoming,
-    now ?? Date.parse(`${today}T00:00:00+08:00`),
-  );
   const count = upcoming.length + past.length;
   const chips = groups.flatMap((key) =>
     selected[key].map((value) => ({ key, value })),
   );
-  const activeCount = chips.length + Number(Boolean(selected.status));
+  const activeCount = chips.length;
+  function detailLink(event: EventsData["events"][number]) {
+    if (!activeCount || !/^\/(?!\/)/.test(event.href)) return event;
+    return { ...event, href: event.href + search };
+  }
+  const upcomingRows = upcoming.map(detailLink);
+  const nearest = nearestTimedEvent(
+    upcomingRows,
+    now ?? Date.parse(`${today}T00:00:00+08:00`),
+  );
   function update(key?: "type" | "year" | "status", value?: string) {
     const url = new URL(location.href);
     const params = url.searchParams;
     if (!key) Object.keys(selected).forEach((name) => params.delete(name));
     else if (!value) params.delete(key);
-    else if (key === "status") params.set(key, value);
     else if (params.has(key, value)) params.delete(key, value);
     else params.append(key, value);
     history.pushState(null, "", url);
@@ -164,6 +167,7 @@ export default function EventList({ events, initialDate }: EventsData) {
         className="mb-5 aspect-[2/1] md:aspect-[3/1] [&_img]:object-[center_44%]"
       />
       <button
+        ref={filterTrigger}
         className="flex min-h-12 w-full items-center gap-3 border-y border-neutral-300 font-mono text-sm font-medium text-neutral-950 md:hidden"
         aria-expanded={open}
         aria-controls="filters"
@@ -178,7 +182,7 @@ export default function EventList({ events, initialDate }: EventsData) {
       </button>
       <div
         id="filters"
-        className={`${open ? "grid" : "hidden"} grid-cols-1 gap-4 py-4 font-mono text-sm text-neutral-600 md:grid md:grid-cols-[minmax(16rem,2fr)_minmax(10rem,1fr)_minmax(10rem,1fr)] md:pt-0`}
+        className={`${open ? "grid" : "hidden"} gap-4 py-4 font-mono text-sm text-neutral-600 md:grid md:grid-cols-[minmax(16rem,2fr)_minmax(10rem,1fr)_minmax(10rem,1fr)] md:pt-0`}
       >
         {groups.map((key) => (
           <CheckboxGroup
@@ -189,25 +193,15 @@ export default function EventList({ events, initialDate }: EventsData) {
             toggle={(value) => update(key, value)}
           />
         ))}
-        <label className="block">
-          status
-          <span className="relative mt-1.5 block">
-            <select
-              name="status"
-              value={selected.status}
-              onChange={(e) => update("status", e.target.value)}
-              className="h-12 w-full cursor-pointer appearance-none rounded-md border border-neutral-300 bg-white pl-3 pr-9 font-mono text-base text-neutral-950 hover:border-neutral-500 md:text-sm"
-            >
-              <option value="">all</option>
-              <option value="upcoming">upcoming</option>
-              <option value="past">past</option>
-            </select>
-            <FontAwesomeIcon
-              icon={faChevronDown}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs"
-            />
-          </span>
-        </label>
+        <button
+          className="min-h-11 border-y border-neutral-300 text-red-700 md:hidden"
+          onClick={() => {
+            setOpen(false);
+            filterTrigger.current?.focus();
+          }}
+        >
+          Show {count} {count === 1 ? "event" : "events"}
+        </button>
       </div>
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-2 font-mono text-sm">
@@ -215,23 +209,13 @@ export default function EventList({ events, initialDate }: EventsData) {
             <button
               key={value}
               aria-label={`Remove ${label(value)}`}
-              className="flex min-h-10 items-center gap-2 rounded-md bg-neutral-100 px-3 hover:bg-neutral-200"
+              className="flex min-h-9 items-center gap-1.5 rounded bg-neutral-100 px-2 hover:bg-neutral-200"
               onClick={() => update(key, value)}
             >
               {label(value)}
               <FontAwesomeIcon icon={faXmark} />
             </button>
           ))}
-          {selected.status && (
-            <button
-              aria-label={`Remove ${selected.status}`}
-              className="flex min-h-10 items-center gap-2 rounded-md bg-neutral-100 px-3 hover:bg-neutral-200"
-              onClick={() => update("status")}
-            >
-              {selected.status}
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-          )}
           <button
             className="min-h-10 px-2 text-red-700 hover:underline"
             onClick={() => update()}
@@ -243,14 +227,14 @@ export default function EventList({ events, initialDate }: EventsData) {
       {!count && <p className="py-8">No events match these filters.</p>}
       {upcoming.length > 0 && (
         <EventSection
-          events={upcoming}
+          events={upcomingRows}
           nearest={nearest}
           className="mt-8 md:mt-10"
         />
       )}
       {past.length > 0 && (
         <EventSection
-          events={past.slice(0, limit)}
+          events={past.slice(0, limit).map(detailLink)}
           past
           className={upcoming.length ? "mt-14 md:mt-20" : "mt-8 md:mt-10"}
         >

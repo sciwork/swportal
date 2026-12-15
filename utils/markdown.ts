@@ -28,6 +28,10 @@ export type FrontmatterType = {
   url?: string;
   description?: string;
   location?: string;
+  address?: string;
+  registration?: string;
+  mapUrl?: string;
+  mapEmbed?: string;
   eventTime?: string;
   eventDate?: string;
   endDate?: string;

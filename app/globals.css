@@ -82,6 +82,45 @@
   .reading img {
     @apply h-auto max-w-full rounded-lg;
   }
+  .event-detail {
+    overflow-wrap: anywhere;
+  }
+  .event-date :is(h1, h2) {
+    @apply sr-only;
+  }
+  .event-date ul {
+    @apply m-0 flex list-none flex-wrap gap-x-5;
+  }
+  .event-layout:has(nav) {
+    @apply lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(12rem,1fr)] lg:gap-12 lg:pt-8;
+  }
+  .event-layout .reading {
+    @apply leading-7 md:leading-8;
+  }
+  .event-layout .reading :is(h1, h2) {
+    @apply mb-3 mt-9 text-2xl md:mt-12 md:text-3xl;
+  }
+  .event-layout .reading h3 {
+    @apply mt-7 text-xl md:text-2xl;
+  }
+  .event-layout .reading > :first-child {
+    @apply mt-6 lg:mt-8;
+  }
+  .event-layout nav + .reading > :first-child {
+    @apply lg:mt-0;
+  }
+  .event-layout .reading :is(p, ul, ol) {
+    @apply my-3 md:my-4;
+  }
+  .event-layout .reading li + li {
+    @apply mt-1;
+  }
+  .event-layout .reading :is(th, td) {
+    @apply px-2 py-2 md:px-4 md:py-3;
+  }
+  .event-layout .reading img {
+    @apply rounded;
+  }
   .shell {
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-16;
   }

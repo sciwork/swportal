@@ -20,8 +20,10 @@ export function useEventClock(events: EventSummary[], initialDate: string) {
       setClock({ today, now });
       const midnight = Date.parse(`${today}T00:00:00+08:00`) + 86400000;
       const next = events.reduce((boundary, event) => {
-        const end = eventTimes(event)?.end;
-        return end && end > now ? Math.min(boundary, end) : boundary;
+        const times = eventTimes(event);
+        if (!times) return boundary;
+        const nextChange = times.start > now ? times.start : times.end;
+        return nextChange > now ? Math.min(boundary, nextChange) : boundary;
       }, midnight);
       timer = setTimeout(update, Math.max(1, next - now));
     };

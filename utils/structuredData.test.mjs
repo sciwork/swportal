@@ -72,6 +72,18 @@ test("uses explicit event dates rather than publication dates", () => {
   assert.equal(cancelled.location, undefined);
 });
 
+test("a timed event needs no repeated date or address in its body", () => {
+  const event = articleStructuredData("scitalks", "/scitalks/example", {
+    title: "Talk",
+    date: "2026-12-18",
+    eventTime: "19:00 - 21:00",
+    location: "Taiwan Talent Hub",
+    address: "Taipei",
+  });
+  assert.equal(event.startDate, "2026-12-18T19:00:00+08:00");
+  assert.equal(event.location.address, "Taipei");
+});
+
 test("represents blog authors as separate people", () => {
   const blog = articleStructuredData("blog", "/blog/2024/review", {
     title: "Review",

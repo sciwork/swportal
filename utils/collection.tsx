@@ -6,9 +6,9 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import constants from "@/configurations/constants";
 import { RawContent } from "@/components/Content";
+import EventDetail from "@/components/EventDetail";
 import JsonLd from "@/components/JsonLd";
 import { DayUtils } from "@/utils/date";
-import { repeatedEventDetails } from "@/utils/eventSummary";
 import * as markdown from "@/utils/markdown";
 import { siteUrl } from "@/utils/seo";
 import { articleStructuredData } from "@/utils/structuredData";
@@ -180,45 +180,35 @@ export const buildCollection = (
       `/${collection}/${year}/${article}`,
       articleData,
     );
+    if (!blog)
+      return (
+        <article className="event-detail">
+          {structuredData && <JsonLd data={structuredData} />}
+          <EventDetail
+            collection={collection}
+            params={{ year, article }}
+            article={articleData}
+          />
+        </article>
+      );
     const date = DayUtils.from(articleData.eventDate ?? articleData.date);
-    const repeated = repeatedEventDetails(
-      articleData.content,
-      date.format("YYYY-MM-DD"),
-      articleData.eventTime,
-      articleData.location,
-    );
     const endDate = articleData.endDate && DayUtils.from(articleData.endDate);
-    const dateRepeated =
-      repeated.date &&
-      (!endDate ||
-        repeatedEventDetails(articleData.content, endDate.format("YYYY-MM-DD"))
-          .date);
-    const hideSummary =
-      !blog &&
-      dateRepeated &&
-      (!articleData.eventTime || repeated.time) &&
-      (!articleData.location || repeated.location);
     return (
       <article>
         {structuredData && <JsonLd data={structuredData} />}
         <Link
-          href={blog ? "/blog" : `/events?type=${collection}`}
+          href="/blog"
           className="font-mono text-sm tracking-wider no-underline hover:underline"
         >
-          <FontAwesomeIcon icon={faArrowLeft} />{" "}
-          {blog ? "Blog" : `${collection} events`}
+          <FontAwesomeIcon icon={faArrowLeft} /> Blog
         </Link>
         <h1 className="mb-7 mt-5 max-w-5xl text-balance text-4xl leading-[1.1] md:text-6xl">
           {articleData.title}
         </h1>
         <div className="grid gap-8 border-t border-neutral-300 pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
-          <aside
-            className={`${hideSummary ? "hidden lg:flex" : "flex"} flex-col gap-3 border-l-2 border-red-600 pl-5 text-sm lg:sticky lg:top-28 lg:self-start`}
-          >
-            {(showDate || !blog) && (
-              <div
-                className={`font-mono uppercase tracking-wide text-neutral-950 ${!blog && dateRepeated ? "hidden lg:block" : ""}`}
-              >
+          <aside className="flex flex-col gap-3 border-l-2 border-red-600 pl-5 text-sm lg:sticky lg:top-28 lg:self-start">
+            {showDate && (
+              <div className="font-mono uppercase tracking-wide text-neutral-950">
                 <time dateTime={date.format("YYYY-MM-DD")}>
                   {date.format(DayUtils.displayFormat)} ({date.format("ddd")})
                 </time>
@@ -237,18 +227,8 @@ export const buildCollection = (
             {showAuthor && articleData.author && (
               <span>By {articleData.author}</span>
             )}
-            {articleData.eventTime && (
-              <span className={!blog && repeated.time ? "hidden lg:block" : ""}>
-                {articleData.eventTime}
-              </span>
-            )}
-            {articleData.location && (
-              <span
-                className={!blog && repeated.location ? "hidden lg:block" : ""}
-              >
-                {articleData.location}
-              </span>
-            )}
+            {articleData.eventTime && <span>{articleData.eventTime}</span>}
+            {articleData.location && <span>{articleData.location}</span>}
           </aside>
           <div className="reading max-w-3xl">
             <RawContent content={articleData.content} />

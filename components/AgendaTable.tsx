@@ -18,7 +18,7 @@ const AgendaTableRow = ({ time, children }: AgendaTableRowProps) => {
       </div>
       <div
         data-agenda-session
-        className="grid min-w-0 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]"
+        className="grid min-w-0 gap-4 [overflow-wrap:anywhere] sm:grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]"
       >
         {children}
       </div>
@@ -35,10 +35,10 @@ const AgendaTableTopic = ({ title, children }: AgendaTableTopicProps) => {
   return (
     <div className="min-w-0">
       <div className="text-base font-medium leading-6 text-neutral-950">
-        {title}
+        {title}{" "}
       </div>
       {children && (
-        <div className="text-sm leading-6 text-neutral-600">{children}</div>
+        <div className="text-sm leading-6 text-neutral-600">{children} </div>
       )}
     </div>
   );
