@@ -4,7 +4,7 @@ import { pageMetadata } from "@/utils/seo";
 
 export const metadata = pageMetadata(
   "/events",
-  "Events",
+  "events. | sciwork",
   "Upcoming and past sciwork meetups, coding sprints, technical talks, training, and conferences in Taiwan and online.",
 );
 

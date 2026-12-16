@@ -5,6 +5,13 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { globSync } from "glob";
 
+const covers = {
+  "blog/2023/202312-conference-report.html": "https://live.staticflickr.com/65535/53399144411_55f1043df0_z.jpg",
+  "blog/2024/202312-review.html": "https://live.staticflickr.com/65535/53441062517_71bcc9abf6_k.jpg",
+  "blog/2024/202401-review.html": "https://live.staticflickr.com/65535/53566496223_d949a3125a_z.jpg",
+  "blog/2024/202402-03-review.html": "https://live.staticflickr.com/65535/53622539048_b0515668be_z.jpg",
+};
+
 function headTags(head, tag) {
   return [...head.matchAll(new RegExp(`<${tag}\\s+[^>]*>`, "g"))].map(
     ([element]) => Object.fromEntries(
@@ -21,13 +28,15 @@ test("every public page has matching canonical, social and sitemap URLs", async 
     cwd: "output",
     ignore: ["404.html", "_not-found.html"],
   });
+  for (const page of Object.keys(covers)) assert.ok(pages.includes(page), page);
   assert.equal(urls.length, pages.length);
   for (const page of pages) {
     const url = page === "index.html"
       ? origin
       : `${origin}/${page.slice(0, -5)}`;
     assert.ok(urls.includes(url), url);
-    const head = (await readFile(`output/${page}`, "utf8")).split("</head>")[0];
+    const html = await readFile(`output/${page}`, "utf8");
+    const head = html.split("</head>")[0];
     const title = head.match(/<title>(.+?)<\/title>/)?.[1];
     const meta = headTags(head, "meta");
     const links = headTags(head, "link");
@@ -39,10 +48,51 @@ test("every public page has matching canonical, social and sitemap URLs", async 
     assert.equal(links.find((tag) => tag.rel === "canonical")?.href, url, page);
     assert.equal(value("og:url"), url, page);
     assert.equal(value("twitter:card"), "summary_large_image", page);
+    const isBlogDetail = /^blog\/[^/]+\/[^/]+\.html$/.test(page);
+    let cover;
+    if (isBlogDetail) {
+      const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+      assert.ok(article, `${page} must contain an article`);
+      cover = headTags(article, "img")
+        .find((tag) => tag.src?.startsWith("https://live.staticflickr.com/"))?.src;
+    }
+    if (covers[page]) assert.equal(cover, covers[page], page);
+    const image = cover ?? `${origin}/sciworkbkg.webp`;
     for (const prefix of ["og", "twitter"]) {
       assert.equal(value(`${prefix}:title`), title, page);
       assert.equal(value(`${prefix}:description`), description, page);
-      assert.equal(value(`${prefix}:image`), `${origin}/sciworkbkg.webp`, page);
+      assert.equal(value(`${prefix}:image`), image, page);
+      assert.ok(value(`${prefix}:image:alt`), page);
+    }
+    assert.equal(value("og:image:alt"), value("twitter:image:alt"), page);
+    if (cover) {
+      for (const key of ["og:image:width", "og:image:height", "og:image:type"]) {
+        assert.equal(value(key), undefined, page);
+      }
+    } else {
+      assert.equal(value("og:image:width"), "1024", page);
+      assert.equal(value("og:image:height"), "512", page);
+      assert.equal(value("og:image:type"), "image/webp", page);
+    }
+  }
+});
+
+test("browser and social titles match the page and authored detail titles", async () => {
+  const titles = {
+    "index.html": "sciwork",
+    "events.html": "events. | sciwork",
+    "project.html": "projects. | sciwork",
+    "blog.html": "blog. | sciwork",
+    "about.html": "about. | sciwork",
+    "cookie-policy.html": "cookie policy. | sciwork",
+    "scitalks/2026/1218-taipei.html": "scitalks 2026 December 18th in Taipei",
+  };
+  for (const [page, title] of Object.entries(titles)) {
+    const head = (await readFile(`output/${page}`, "utf8")).split("</head>")[0];
+    assert.equal(head.match(/<title>(.+?)<\/title>/)?.[1], title, page);
+    const meta = headTags(head, "meta");
+    for (const key of ["og:title", "twitter:title"]) {
+      assert.equal(meta.find((tag) => tag.name === key || tag.property === key)?.content, title, page);
     }
   }
 });
@@ -60,6 +110,7 @@ test("homepage description matches the About introduction", async () => {
 
 test("404 stays out of search and branded icons are published", async () => {
   const error = await readFile("output/404.html", "utf8");
+  assert.match(error.split("</head>")[0], /<title>Page not found<\/title>/);
   assert.match(error, /name="robots" content="noindex"/);
   assert.doesNotMatch(error, /rel="canonical"|property="og:url"/);
   const home = await readFile("output/index.html", "utf8");

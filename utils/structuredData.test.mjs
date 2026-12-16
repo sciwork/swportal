@@ -82,6 +82,36 @@ test("a timed event needs no repeated date or address in its body", () => {
   });
   assert.equal(event.startDate, "2026-12-18T19:00:00+08:00");
   assert.equal(event.location.address, "Taipei");
+  assert.equal(event.eventAttendanceMode, undefined);
+  assert.deepEqual(event.location, {
+    "@type": "Place",
+    name: "Taiwan Talent Hub",
+    address: "Taipei",
+  });
+});
+
+test("marks online location labels without inventing a virtual URL", () => {
+  for (const location of ["Online (Zoom)", "gather.town"]) {
+    const event = articleStructuredData("sprint", "/sprint/example", {
+      title: "Online event",
+      date: "2021-08-01",
+      location,
+      address: "Not a physical venue",
+    });
+    assert.equal(event.eventAttendanceMode, "https://schema.org/OnlineEventAttendanceMode");
+    assert.equal(event.location, undefined);
+  }
+});
+
+test("uses an explicitly supplied virtual meeting URL", () => {
+  const url = "https://gather.town/app/example/meeting";
+  const event = articleStructuredData("sprint", "/sprint/example", {
+    title: "Online event",
+    date: "2021-08-01",
+    location: url,
+  });
+  assert.equal(event.eventAttendanceMode, "https://schema.org/OnlineEventAttendanceMode");
+  assert.deepEqual(event.location, { "@type": "VirtualLocation", url });
 });
 
 test("represents blog authors as separate people", () => {

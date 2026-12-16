@@ -96,6 +96,23 @@ export function articleStructuredData(
     new Date(timestamp + 8 * 60 * 60 * 1000)
       .toISOString()
       .replace(".000Z", "+08:00");
+  const location = article.location?.trim();
+  let virtualUrl: string | undefined;
+  if (location) {
+    try {
+      const parsed = new URL(location);
+      if (
+        ["http:", "https:"].includes(parsed.protocol) &&
+        /(^|\.)(zoom\.us|gather\.town)$/i.test(parsed.hostname)
+      ) {
+        virtualUrl = location;
+      }
+    } catch {
+      // Location labels are not necessarily URLs.
+    }
+  }
+  const online =
+    !!virtualUrl || /^(?:online(?:\s*\([^)]*\))?|gather\.town)$/i.test(location ?? "");
   return {
     ...common,
     "@type": "Event",
@@ -105,8 +122,13 @@ export function articleStructuredData(
     eventStatus: /\bcancell?ed\b/i.test(article.title)
       ? "https://schema.org/EventCancelled"
       : undefined,
+    eventAttendanceMode: online
+      ? "https://schema.org/OnlineEventAttendanceMode"
+      : undefined,
     location:
-      article.location && !/gather\.town|somewhere/i.test(article.location)
+      online
+        ? virtualUrl ? { "@type": "VirtualLocation", url: virtualUrl } : undefined
+        : article.location && !/gather\.town|somewhere/i.test(article.location)
         ? { "@type": "Place", name: article.location, address: article.address }
         : undefined,
   };

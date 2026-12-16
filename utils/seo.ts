@@ -21,13 +21,21 @@ export function articlePath(collection: string, year: string, slug: string) {
 
 export function pageMetadata(
   path: string,
-  name: string,
+  title: string,
   description: string,
   type: "website" | "article" = "website",
+  cover?: { url: string; alt?: string },
 ): Metadata {
   const url = siteUrl(path);
-  const title = /\bsciwork\b/i.test(name) ? name : `${name} | sciwork`;
-  const image = siteUrl("/sciworkbkg.webp");
+  const image = cover
+    ? { url: cover.url, alt: cover.alt || `Image from the blog post: ${title}` }
+    : {
+        url: siteUrl("/sciworkbkg.webp"),
+        alt: "sciwork logo and the tagline science, code, and open source against a binary-code background",
+        width: 1024,
+        height: 512,
+        type: "image/webp",
+      };
   return {
     title,
     description,
@@ -38,13 +46,13 @@ export function pageMetadata(
       url,
       siteName: "sciwork",
       type,
-      images: [{ url: image, width: 1024, height: 512, type: "image/webp" }],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [{ url: image.url, alt: image.alt }],
     },
   };
 }

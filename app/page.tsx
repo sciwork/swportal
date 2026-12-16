@@ -11,7 +11,7 @@ import { organization } from "@/utils/structuredData";
 
 export const metadata = pageMetadata(
   "/",
-  "sciwork | Scientific computing and open source software",
+  "sciwork",
   "sciwork is a community for researchers and engineers to share and discuss computer code for scientific, numerical, and engineering work.",
 );
 

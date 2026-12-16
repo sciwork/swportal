@@ -4,7 +4,7 @@ import { pageMetadata } from "@/utils/seo";
 
 export const metadata = pageMetadata(
   "/about",
-  "About sciwork",
+  "about. | sciwork",
   "Meet the organizers of sciwork, a community for scientific computing and open source software.",
 );
 
@@ -18,7 +18,7 @@ const Page: React.FC = () => {
         photo="conference"
         className="aspect-[3/2] md:aspect-[5/2]"
       />
-      <div className="reading max-w-3xl pt-10">
+      <div className="reading pt-10">
         <Content filePath="about/introduction.mdx" />
       </div>
       <div className="people">

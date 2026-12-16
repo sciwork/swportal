@@ -4,7 +4,7 @@ import FlickrPhoto from "@/components/FlickrPhoto";
 
 export const metadata = pageMetadata(
   "/project",
-  "Projects",
+  "projects. | sciwork",
   "Open source software and scientific computing resources developed by the sciwork community.",
 );
 

@@ -10,6 +10,7 @@ import EventDetail from "@/components/EventDetail";
 import { EventTOC } from "@/components/EventNavigation";
 import JsonLd from "@/components/JsonLd";
 import { DayUtils } from "@/utils/date";
+import { flickrCoverDetails } from "@/utils/flickrCover";
 import * as markdown from "@/utils/markdown";
 import { articlePath, pageMetadata } from "@/utils/seo";
 import { articleStructuredData } from "@/utils/structuredData";
@@ -132,13 +133,14 @@ export const buildCollection = (
 
   const generateMetadata = async ({ params }: { params: Promise<ParamsType> }) => {
     const { year, article } = await params;
-    const { summary } = await getDetail(year, article);
+    const { data, summary } = await getDetail(year, article);
 
     return pageMetadata(
       articlePath(collection, year, article),
       summary.title,
       summary.description,
       collection === "blog" ? "article" : "website",
+      collection === "blog" ? flickrCoverDetails(data.content) : undefined,
     );
   };
 

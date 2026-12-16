@@ -2,7 +2,7 @@ import { pageMetadata } from "@/utils/seo";
 
 export const metadata = pageMetadata(
   "/cookie-policy",
-  "Cookie policy",
+  "cookie policy. | sciwork",
   "How sciwork uses cookies for analytics and how to change your consent preferences.",
 );
 

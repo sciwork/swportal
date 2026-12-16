@@ -5,6 +5,7 @@ import remarkMdx from "remark-mdx";
 // @ts-expect-error no type definition
 import strip from "remark-mdx-to-plain-text";
 import { dateOnly, eventStartDate } from "./structuredData.ts";
+import { displayEventTime } from "./eventTime.ts";
 
 export type FrontmatterType = {
   date: string;
@@ -24,6 +25,7 @@ export type FrontmatterType = {
 };
 
 const parser = remark().use(remarkMdx);
+const excerptLimit = 200;
 
 type MarkdownNode = { type: string; children?: MarkdownNode[]; value?: string };
 
@@ -34,7 +36,7 @@ function text(node: MarkdownNode): string {
   return node.children?.map(text).join("") ?? "";
 }
 
-function excerpt(value: string, limit = 200) {
+function excerpt(value: string, limit = excerptLimit) {
   const chars = Array.from(value);
   if (chars.length <= limit) return value;
   return (
@@ -43,6 +45,14 @@ function excerpt(value: string, limit = 200) {
       .join("")
       .replace(/\s+[a-z0-9-]*$/i, "") + "…"
   );
+}
+
+function blogExcerpt(value: string) {
+  if (Array.from(value).length <= excerptLimit) return value;
+  const prefix = Array.from(value).slice(0, excerptLimit).join("");
+  const sentences = [...prefix.matchAll(/[.!?。！？](?=\s|$|[^\x00-\x7f])/g)];
+  const last = sentences.at(-1);
+  return last ? prefix.slice(0, last.index + last[0].length) : excerpt(value);
 }
 
 function speaker(value: string) {
@@ -59,7 +69,7 @@ export function articleSummary(
   const title = data.title?.trim() || collection;
   const summary = data.description?.replace(/\s+/g, " ").trim();
   if (collection === "blog" && summary) {
-    return { title, description: excerpt(summary) };
+    return { title, description: blogExcerpt(summary) };
   }
   const blocks = parser.parse(data.content).children;
   if (collection === "blog") {
@@ -69,7 +79,7 @@ export function articleSummary(
       .find((p) => p.trim());
     return {
       title,
-      description: excerpt(paragraph?.replace(/\s+/g, " ").trim() || title),
+      description: blogExcerpt(paragraph?.replace(/\s+/g, " ").trim() || title),
     };
   }
 
@@ -114,34 +124,36 @@ export function articleSummary(
   }
   const start = eventStartDate(collection, data);
   const end = dateOnly(data.endDate);
-  const date = start && end && start < end ? `${start} – ${end}` : start;
+  const date = (start && end && start < end ? `${start} – ${end}` : start)
+    ?.replaceAll("-", "/");
   const venue = /somewhere|^TBD$/i.test(data.location ?? "")
     ? undefined
     : data.location;
-  const details = [date, data.eventTime, venue].filter(Boolean).join(", ");
-  const focus = talks.length
+  const details = [date, data.eventTime && displayEventTime(data.eventTime), venue]
+    .filter(Boolean)
+    .join(", ");
+  const focus = (talks.length
     ? talks
         .slice(0, 2)
-        .map(
-          ({ topic, name }) =>
-            `${excerpt(topic, talks.length > 1 ? 54 : 90)} (${name})`,
-        )
-        .join("; ")
-    : topics.slice(0, 3).join(", ");
-  const topic = talks[0]?.topic || topics[0];
-  const event =
-    topic && !/cancelled|canceled|report/i.test(title)
-      ? `${topic} | ${title}`
-      : title;
-  const subject =
-    summary ||
-    focus ||
+        .map(({ topic, name }) => `${topic} (${name})`)
+    : topics.slice(0, 3)).filter((item) => date || item !== title);
+  const separator = talks.length ? "; " : ", ";
+  const eventTitle = !date ? title : undefined;
+  const budget = excerptLimit - (eventTitle ? Array.from(eventTitle).length + 3 : 0)
+    - (details ? Array.from(details).length + 3 : 0);
+  const selected: string[] = [];
+  for (const item of focus) {
+    if (Array.from([...selected, item].join(separator)).length <= budget) selected.push(item);
+  }
+  const fittingFocus = selected.join(separator);
+  const candidate = (summary !== title && summary) || fittingFocus || focus[0] ||
     (lightningTalk && "Lightning talks and open discussion");
-  const description = [subject, (!date || !subject) && title, details]
+  const subject = candidate && budget > 1 ? excerpt(candidate, budget) : undefined;
+  const description = [eventTitle, subject, details]
     .filter(Boolean)
     .join(" · ");
   return {
-    title: event,
+    title,
     description: excerpt(description.replace(/\s+/g, " ")),
   };
 }

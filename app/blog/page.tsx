@@ -4,7 +4,7 @@ import { pageMetadata } from "@/utils/seo";
 
 export const metadata = pageMetadata(
   "/blog",
-  "Blog",
+  "blog. | sciwork",
   "sciwork community updates, project notes, and reports from meetups, coding sprints, workshops, and conferences.",
 );
 
