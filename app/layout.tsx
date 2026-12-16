@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Yanone_Kaffeesatz } from "next/font/google";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -30,55 +30,17 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export async function generateMetadata() {
-  return {
-    title: {
-      default: "sciwork",
-      template: "sciwork - %s",
-    },
-    description: "Science, code, and open source.",
-    metadataBase: new URL(siteUrl("/")),
-    openGraph: {
-      title: "sciwork",
-      description: "science, code, and open source.",
-      url: siteUrl("/"),
-      siteName: "sciwork",
-      locale: "en_US",
-      type: "website",
-      images: [
-        {
-          url: "/sciworkbkg.webp",
-          width: 1024,
-          height: 512,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "sciwork",
-      description: "science, code, and open source.",
-      images: ["/sciworkbkg.webp"],
-    },
-    icons: {
-      icon: [
-        {
-          url: "/icons/favicon.ico",
-          sizes: "any",
-        },
-        {
-          url: "/icons/favicon-16x16.png",
-          type: "image/png",
-          sizes: "16x16",
-        },
-        {
-          url: "/icons/favicon-32x32.png",
-          type: "image/png",
-          sizes: "32x32",
-        },
-      ],
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl("/")),
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icons/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+      { url: "/icons/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
+};
 
 export default function RootLayout({
   children,

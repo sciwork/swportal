@@ -3,6 +3,71 @@ import { execFileSync } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
+import { globSync } from "glob";
+
+function headTags(head, tag) {
+  return [...head.matchAll(new RegExp(`<${tag}\\s+[^>]*>`, "g"))].map(
+    ([element]) => Object.fromEntries(
+      [...element.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]),
+    ),
+  );
+}
+
+test("every public page has matching canonical, social and sitemap URLs", async () => {
+  const origin = "https://sciwork.dev";
+  const sitemap = await readFile("output/sitemap.xml", "utf8");
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  const pages = globSync("**/*.html", {
+    cwd: "output",
+    ignore: ["404.html", "_not-found.html"],
+  });
+  assert.equal(urls.length, pages.length);
+  for (const page of pages) {
+    const url = page === "index.html"
+      ? origin
+      : `${origin}/${page.slice(0, -5)}`;
+    assert.ok(urls.includes(url), url);
+    const head = (await readFile(`output/${page}`, "utf8")).split("</head>")[0];
+    const title = head.match(/<title>(.+?)<\/title>/)?.[1];
+    const meta = headTags(head, "meta");
+    const links = headTags(head, "link");
+    const value = (key) =>
+      meta.find((tag) => tag.name === key || tag.property === key)?.content;
+    const description = value("description");
+    assert.ok(title && description, page);
+    assert.doesNotMatch(description, /AgendaTable|&lt;|undefined|\n/);
+    assert.equal(links.find((tag) => tag.rel === "canonical")?.href, url, page);
+    assert.equal(value("og:url"), url, page);
+    assert.equal(value("twitter:card"), "summary_large_image", page);
+    for (const prefix of ["og", "twitter"]) {
+      assert.equal(value(`${prefix}:title`), title, page);
+      assert.equal(value(`${prefix}:description`), description, page);
+      assert.equal(value(`${prefix}:image`), `${origin}/sciworkbkg.webp`, page);
+    }
+  }
+});
+
+test("homepage description matches the About introduction", async () => {
+  const home = await readFile("output/index.html", "utf8");
+  const introduction = await readFile("contents/about/introduction.mdx", "utf8");
+  const description = headTags(home.split("</head>")[0], "meta")
+    .find((tag) => tag.name === "description")?.content;
+  assert.equal(
+    description,
+    introduction.split("\n\n")[1].replace(/\s+/g, " ").split(". ")[0] + ".",
+  );
+});
+
+test("404 stays out of search and branded icons are published", async () => {
+  const error = await readFile("output/404.html", "utf8");
+  assert.match(error, /name="robots" content="noindex"/);
+  assert.doesNotMatch(error, /rel="canonical"|property="og:url"/);
+  const home = await readFile("output/index.html", "utf8");
+  for (const asset of ["favicon.ico", "apple-touch-icon.png", "icons/favicon-16x16.png", "icons/favicon-32x32.png"]) {
+    assert.ok(home.includes(`href="/${asset}"`), asset);
+    await access(`output/${asset}`);
+  }
+});
 
 test(
   "swmailer reads the migrated sprint export",

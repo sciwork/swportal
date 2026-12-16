@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
-import { siteUrl } from "@/utils/seo";
+import { pageMetadata } from "@/utils/seo";
 
-export const metadata: Metadata = {
-  title: "cookie policy",
-  description: "Learn how sciwork uses cookies and how to manage your choice.",
-  alternates: { canonical: siteUrl("/cookie-policy") },
-};
+export const metadata = pageMetadata(
+  "/cookie-policy",
+  "Cookie policy",
+  "How sciwork uses cookies for analytics and how to change your consent preferences.",
+);
 
 export default function CookiePolicyPage() {
   return (

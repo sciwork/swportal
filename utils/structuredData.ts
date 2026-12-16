@@ -1,7 +1,7 @@
 import { eventTimes } from "./countdown.ts";
 import { siteUrl as buildSiteUrl } from "./seo.ts";
 
-const siteUrl = buildSiteUrl("/").replace(/\/$/, "");
+const siteUrl = buildSiteUrl("/");
 
 export const organization = {
   "@type": "Organization",
@@ -56,7 +56,7 @@ export function articleStructuredData(
   },
 ) {
   if (!article.title) return undefined;
-  const url = new URL(route, siteUrl).href;
+  const url = buildSiteUrl(route);
   const common = {
     "@context": "https://schema.org",
     name: article.title,
@@ -82,35 +82,7 @@ export function articleStructuredData(
     };
   }
 
-  // Legacy timestamps can be publication dates. New events use a date-only start and eventTime.
-  const candidate = dateOnly(article.date);
-  const parts = candidate?.split("-").map(Number);
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-  const bodyConfirmsDate =
-    parts &&
-    new RegExp(
-      `\\b${months[parts[1] - 1]}\\s+${parts[2]}(?:st|nd|rd|th)?[,]?\\s+${parts[0]}\\b`,
-      "i",
-    ).test(article.content ?? "");
-  const startDate =
-    dateOnly(article.eventDate) ??
-    (collection === "sprint" ||
-    (article.eventTime && (candidate === article.date || bodyConfirmsDate))
-      ? candidate
-      : undefined);
+  const startDate = eventStartDate(collection, article);
   if (!startDate || /\breport\b/i.test(article.title)) return undefined;
   const endDate = dateOnly(article.endDate);
   const times = eventTimes({
@@ -138,4 +110,45 @@ export function articleStructuredData(
         ? { "@type": "Place", name: article.location, address: article.address }
         : undefined,
   };
+}
+
+// Legacy timestamps can be publication dates. New events use a date-only start and eventTime.
+export function eventStartDate(
+  collection: string,
+  article: {
+    date?: unknown;
+    eventDate?: unknown;
+    eventTime?: string;
+    content?: string;
+  },
+) {
+  const candidate = dateOnly(article.date);
+  const parts = candidate?.split("-").map(Number);
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  const bodyConfirmsDate =
+    parts &&
+    new RegExp(
+      `\\b${months[parts[1] - 1]}\\s+${parts[2]}(?:st|nd|rd|th)?[,]?\\s+${parts[0]}\\b`,
+      "i",
+    ).test(article.content ?? "");
+  return (
+    dateOnly(article.eventDate) ??
+    (collection === "sprint" ||
+    (article.eventTime && (candidate === article.date || bodyConfirmsDate))
+      ? candidate
+      : undefined)
+  );
 }

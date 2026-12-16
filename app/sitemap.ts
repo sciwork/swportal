@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { Collection, hasDetailPage } from "@/utils/collection";
-import { collections, siteUrl } from "@/utils/seo";
+import { articlePath, collections, siteUrl } from "@/utils/seo";
 
 export const dynamic = "force-static";
 
@@ -12,8 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/project",
     "/events",
     "/blog",
+    "/cookie-policy",
     ...articles.filter(hasDetailPage).map(({ collection, params }) =>
-      `/${collection}/${encodeURIComponent(params.year)}/${encodeURIComponent(params.article)}`,
+      articlePath(collection, params.year, params.article),
     ),
   ];
   return paths.map((path) => ({ url: siteUrl(path) }));
