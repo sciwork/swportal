@@ -1,7 +1,7 @@
 import { eventTimes } from "./countdown.ts";
 import { siteUrl as buildSiteUrl } from "./seo.ts";
 
-const siteUrl = buildSiteUrl("/").replace(/\/$/, "");
+const siteUrl = buildSiteUrl("/");
 
 export const organization = {
   "@type": "Organization",
@@ -56,7 +56,7 @@ export function articleStructuredData(
   },
 ) {
   if (!article.title) return undefined;
-  const url = new URL(route, siteUrl).href;
+  const url = buildSiteUrl(route);
   const common = {
     "@context": "https://schema.org",
     name: article.title,
@@ -82,7 +82,68 @@ export function articleStructuredData(
     };
   }
 
-  // Legacy timestamps can be publication dates. New events use a date-only start and eventTime.
+  const startDate = eventStartDate(collection, article);
+  if (!startDate || /\breport\b/i.test(article.title)) return undefined;
+  const endDate = dateOnly(article.endDate);
+  const times = eventTimes({
+    type: collection,
+    href: route,
+    date: startDate,
+    endDate,
+    time: article.eventTime,
+  });
+  const taipei = (timestamp: number) =>
+    new Date(timestamp + 8 * 60 * 60 * 1000)
+      .toISOString()
+      .replace(".000Z", "+08:00");
+  const location = article.location?.trim();
+  let virtualUrl: string | undefined;
+  if (location) {
+    try {
+      const parsed = new URL(location);
+      if (
+        ["http:", "https:"].includes(parsed.protocol) &&
+        /(^|\.)(zoom\.us|gather\.town)$/i.test(parsed.hostname)
+      ) {
+        virtualUrl = location;
+      }
+    } catch {
+      // Location labels are not necessarily URLs.
+    }
+  }
+  const online =
+    !!virtualUrl || /^(?:online(?:\s*\([^)]*\))?|gather\.town)$/i.test(location ?? "");
+  return {
+    ...common,
+    "@type": "Event",
+    startDate: times ? taipei(times.start) : startDate,
+    endDate: times ? taipei(times.end) : endDate,
+    organizer: { "@id": organization["@id"] },
+    eventStatus: /\bcancell?ed\b/i.test(article.title)
+      ? "https://schema.org/EventCancelled"
+      : undefined,
+    eventAttendanceMode: online
+      ? "https://schema.org/OnlineEventAttendanceMode"
+      : undefined,
+    location:
+      online
+        ? virtualUrl ? { "@type": "VirtualLocation", url: virtualUrl } : undefined
+        : article.location && !/gather\.town|somewhere/i.test(article.location)
+        ? { "@type": "Place", name: article.location, address: article.address }
+        : undefined,
+  };
+}
+
+// Legacy timestamps can be publication dates. New events use a date-only start and eventTime.
+export function eventStartDate(
+  collection: string,
+  article: {
+    date?: unknown;
+    eventDate?: unknown;
+    eventTime?: string;
+    content?: string;
+  },
+) {
   const candidate = dateOnly(article.date);
   const parts = candidate?.split("-").map(Number);
   const months = [
@@ -105,37 +166,11 @@ export function articleStructuredData(
       `\\b${months[parts[1] - 1]}\\s+${parts[2]}(?:st|nd|rd|th)?[,]?\\s+${parts[0]}\\b`,
       "i",
     ).test(article.content ?? "");
-  const startDate =
+  return (
     dateOnly(article.eventDate) ??
     (collection === "sprint" ||
     (article.eventTime && (candidate === article.date || bodyConfirmsDate))
       ? candidate
-      : undefined);
-  if (!startDate || /\breport\b/i.test(article.title)) return undefined;
-  const endDate = dateOnly(article.endDate);
-  const times = eventTimes({
-    type: collection,
-    href: route,
-    date: startDate,
-    endDate,
-    time: article.eventTime,
-  });
-  const taipei = (timestamp: number) =>
-    new Date(timestamp + 8 * 60 * 60 * 1000)
-      .toISOString()
-      .replace(".000Z", "+08:00");
-  return {
-    ...common,
-    "@type": "Event",
-    startDate: times ? taipei(times.start) : startDate,
-    endDate: times ? taipei(times.end) : endDate,
-    organizer: { "@id": organization["@id"] },
-    eventStatus: /\bcancell?ed\b/i.test(article.title)
-      ? "https://schema.org/EventCancelled"
-      : undefined,
-    location:
-      article.location && !/gather\.town|somewhere/i.test(article.location)
-        ? { "@type": "Place", name: article.location, address: article.address }
-        : undefined,
-  };
+      : undefined)
+  );
 }

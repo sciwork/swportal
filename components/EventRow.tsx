@@ -2,6 +2,7 @@ import Link from "next/link";
 import EventCountdown from "@/components/EventCountdown";
 import ExternalLink from "@/components/ExternalLink";
 import { DayUtils } from "@/utils/date";
+import { displayEventTime } from "@/utils/eventTime";
 import type { EventSummary } from "@/utils/events";
 
 export default function EventRow({
@@ -31,7 +32,7 @@ export default function EventRow({
             – {DayUtils.from(event.endDate).format(DayUtils.displayFormat)}
           </time>
         )}
-        {event.time && <span>{event.time}</span>}
+        {event.time && <span>{displayEventTime(event.time)}</span>}
         {showCountdown && <EventCountdown event={event} />}
       </div>
       <div className="min-w-0">

@@ -16,7 +16,7 @@ export default function RegistrationButton({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`action bg-green-700 hover:bg-green-800 md:text-base ${className}`}
+      className={`action bg-green-700 hover:bg-green-800 ${className}`}
     >
       {text}
     </a>

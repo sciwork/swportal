@@ -1,13 +1,12 @@
-import { Metadata } from "next";
-import { siteUrl } from "@/utils/seo";
+import { pageMetadata } from "@/utils/seo";
 import Content from "@/components/Content";
 import FlickrPhoto from "@/components/FlickrPhoto";
 
-export const metadata: Metadata = {
-  alternates: { canonical: siteUrl("/project") },
-  title: "projects",
-  description: "Explore open source software and learning resources developed by the sciwork community.",
-};
+export const metadata = pageMetadata(
+  "/project",
+  "projects. | sciwork",
+  "Open source software and scientific computing resources developed by the sciwork community.",
+);
 
 const Page: React.FC = () => {
   return (

@@ -6,14 +6,14 @@ import FlickrPhoto from "@/components/FlickrPhoto";
 import JsonLd from "@/components/JsonLd";
 import UpcomingEvents from "@/components/UpcomingEvents";
 import { getEvents } from "@/utils/events";
-import { siteUrl } from "@/utils/seo";
+import { pageMetadata } from "@/utils/seo";
 import { organization } from "@/utils/structuredData";
 
-export const metadata = {
-  description:
-    "sciwork is a community of researchers and engineers in Taiwan sharing scientific computing and open source software through coding sprints, meetups, workshops, and conferences.",
-  alternates: { canonical: siteUrl("/") },
-};
+export const metadata = pageMetadata(
+  "/",
+  "sciwork",
+  "sciwork is a community for researchers and engineers to share and discuss computer code for scientific, numerical, and engineering work.",
+);
 
 const Home: React.FC = async () => {
   const data = await getEvents();

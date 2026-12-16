@@ -1,7 +1,7 @@
 import { globby } from "globby";
-import { Metadata, ResolvingMetadata } from "next";
 import path from "path";
 import Link from "next/link";
+import { cache } from "react";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import constants from "@/configurations/constants";
@@ -10,8 +10,9 @@ import EventDetail from "@/components/EventDetail";
 import { EventTOC } from "@/components/EventNavigation";
 import JsonLd from "@/components/JsonLd";
 import { DayUtils } from "@/utils/date";
+import { flickrCoverDetails } from "@/utils/flickrCover";
 import * as markdown from "@/utils/markdown";
-import { siteUrl } from "@/utils/seo";
+import { articlePath, pageMetadata } from "@/utils/seo";
 import { articleStructuredData } from "@/utils/structuredData";
 
 type ParamsType = {
@@ -43,6 +44,7 @@ export class Collection {
     collection: string,
     year: string,
     article: string,
+    includeExcerpt = false,
   ): Promise<ArticleDataType> {
     const filePath = path.join(
       constants.CONTENT_DIR,
@@ -50,9 +52,7 @@ export class Collection {
       year,
       `${article}.mdx`,
     );
-    const data = await markdown.read(filePath);
-
-    return data;
+    return markdown.read(filePath, includeExcerpt);
   }
 
   async listAll(): Promise<ArticleType[]> {
@@ -79,6 +79,7 @@ export class Collection {
               collection,
               year,
               articleName,
+              collection === "blog",
             );
 
             return {
@@ -120,50 +121,27 @@ export const buildCollection = (
   { showAuthor, showDate }: BuildCollectionType = {},
 ) => {
   const collectionData = new Collection([collection]);
+  const getDetail = cache(async (year: string, article: string) => {
+    const data = await Collection.getArticleData(collection, year, article);
+    return { data, summary: markdown.articleSummary(collection, data) };
+  });
   const generateStaticParams = async (): Promise<ParamsType[]> => {
     const articles = await collectionData.listAll();
 
     return articles.filter(hasDetailPage).map(({ params }) => params);
   };
 
-  const generateMetadata = async (
-    { params }: { params: Promise<ParamsType> },
-    parent: ResolvingMetadata,
-  ): Promise<Metadata> => {
-    // read route params
+  const generateMetadata = async ({ params }: { params: Promise<ParamsType> }) => {
     const { year, article } = await params;
+    const { data, summary } = await getDetail(year, article);
 
-    // optionally access and extend (rather than replace) parent metadata
-    const previousImages = (await parent).openGraph?.images || [];
-
-    // get mdx metadata
-    const articleData = await Collection.getArticleData(
-      collection,
-      year,
-      article,
+    return pageMetadata(
+      articlePath(collection, year, article),
+      summary.title,
+      summary.description,
+      collection === "blog" ? "article" : "website",
+      collection === "blog" ? flickrCoverDetails(data.content) : undefined,
     );
-
-    return {
-      title: articleData.title,
-      description: articleData.description,
-      alternates: {
-        canonical: siteUrl(
-          `/${collection}/${encodeURIComponent(year)}/${encodeURIComponent(article)}`,
-        ),
-      },
-      openGraph: {
-        title: articleData.title,
-        description: articleData.description,
-        url: `/${collection}/${year}/${article}`,
-        type: collection === "blog" ? "article" : "website",
-        images: [...previousImages],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: articleData.title,
-        description: articleData.description,
-      },
-    };
   };
 
   const Page = async ({
@@ -172,17 +150,13 @@ export const buildCollection = (
     params: Promise<{ year: string; article: string }>;
   }) => {
     const { year, article } = await params;
-    const articleData = await Collection.getArticleData(
-      collection,
-      year,
-      article,
-    );
+    const { data: articleData, summary } = await getDetail(year, article);
 
     const blog = collection === "blog";
     const structuredData = articleStructuredData(
       collection,
-      `/${collection}/${year}/${article}`,
-      articleData,
+      articlePath(collection, year, article),
+      { ...articleData, description: summary.description },
     );
     if (!blog)
       return (

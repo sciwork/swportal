@@ -1,10 +1,13 @@
-# sciwork Design Principles
+# sciwork Website Design System
 
-> Distinctive in identity. Quiet in presentation. Clear in purpose.
+> A distinct technical identity, expressed with editorial restraint.
 
 This document defines the visual language and interface conventions of
 the sciwork website. It is a reference for contributors and coding
-agents, not a requirement to redesign existing pages.
+agents, not a requirement to redesign existing pages. It describes
+desired conventions and requirements, not a claim that every feature
+is already implemented. Apply it to work in scope and document
+intentional exceptions.
 
 ## 1. Design philosophy
 
@@ -59,7 +62,10 @@ Implement them with existing responsive utilities or shared
 | Homepage section heading      |   36px |    48px |
 | Content H2                    |   28px |    36px |
 | Content H3                    |   24px |    28px |
-| Event / project listing title |   24px |    30px |
+| Event listing title           |   24px |    30px |
+| Project listing / person name |   30px |    36px |
+| Blog listing title            |   30px |    36px |
+| Featured blog title           |   30px |    48px (`lg`) |
 | Body text                     |   16px |    18px |
 | Navbar                        |   14px |    16px |
 | Buttons and standalone CTAs   |   14px |    16px |
@@ -68,11 +74,11 @@ Implement them with existing responsive utilities or shared
 | Compact metadata              |   12px |    14px |
 | Structural labels             |   12px |    14px |
 
-Preserve the existing fluid hero scale and composition. The proposed
-index title and listing title sizes should be validated against the
-Projects and Blog layouts before being treated as final. Homepage
-featured events may retain their more prominent existing title
-treatment.
+Preserve the existing fluid hero scale and composition. Listing scales
+reflect different reading and scanning needs. Homepage featured events
+may retain their more prominent existing title treatment. General reading
+may use 16px / 32px on mobile; event and homepage prose may use
+16px / 28px. Both use 18px / 32px on desktop.
 
 ### Line height, weight, and tracking
 
@@ -98,6 +104,16 @@ treatment.
 - Keep long-form reading widths approximately 65–75 characters where
   practical; validate with the actual font and content.
 
+### Hierarchy in practice
+
+- Give each page one clear H1. Use heading levels to describe the
+  content structure, not merely to obtain a particular size.
+- Distinguish titles, structural labels, metadata, and body copy through
+  their semantic roles rather than arbitrary page-specific styles.
+- Keep dates and taxonomy compact without making essential information
+  difficult to read. Test mixed English and Traditional Chinese text
+  with the intended fallback fonts.
+
 ## 3. Capitalization
 
 **Lowercase for identity and taxonomy. Uppercase for structure.
@@ -116,9 +132,9 @@ Sentence case for content and actions.**
 | Footer category labels             | UPPERCASE                          | `COMMUNITY`, `FOLLOW US`                          |
 | Content section headings           | Sentence case                      | `About sciwork`, `What we build`, `Getting there` |
 | TOC entries                        | Match their corresponding headings | `Agenda`, `Getting there`                         |
-| Buttons and standalone actions     | Sentence case                      | `Register now`, `Load more`                      |
+| Buttons and standalone actions     | Sentence case                      | `Register now`, `Sign up now`, `Load more`       |
 | Standalone navigation links        | Sentence case                      | `Back to events`, `More about us`, `All projects` |
-| Event, project, and article titles | Preserve casing except brand names | `scisprint 2026 Nov in Taipei`                    |
+| Event, project, and article titles | Preserve authored casing           | `scisprint 2026 Nov in Taipei`                    |
 | Proper nouns and acronyms          | Preserve canonical casing          | `GitHub`, `Discord`, `Python`, `API`              |
 
 Body text follows normal English capitalization, with the exception of
@@ -170,8 +186,9 @@ authored text is unaffected.
 | `green-800`    | `#166534` | Upcoming section labels, registration button hover     |
 
 Green communicates an upcoming event or registration action, not an
-event type. Do not assign individual accent colors to event
-categories. Past events use the neutral palette.
+event type. Do not assign individual accent colors to event categories.
+Past event listings use the neutral palette; their registration actions
+may retain green without implying that registration is still open.
 
 ### Supporting information
 
@@ -253,9 +270,22 @@ appropriate.
   through shared action styles.
 - Inline prose links should have a recognizable non-color cue, such as
   an underline.
-- Provide visible keyboard focus and accessible names for icon-only
-  controls. Avoid unnecessary all-caps labels, pill shapes, shadows,
-  gradients, and animation.
+- Avoid unnecessary all-caps labels, pill shapes, shadows, gradients,
+  and animation.
+
+### Interaction states
+
+- Give interactive elements recognizable default, hover, and keyboard
+  focus states. Hover must not be the only way to discover an action.
+- Make disabled controls visibly distinct and explain unavailable
+  actions when the reason is not clear. Do not use a disabled state to
+  imply registration closure without an authoritative source.
+- Use a meaningful accessible name for each action, including icon-only
+  controls. Link text should identify its destination without relying
+  on nearby visual decoration.
+- Mark the current page or selection semantically as well as visually.
+  Navbar links use red and a stronger font weight without an underline;
+  keep keyboard focus visible and distinct from the active state.
 
 ## 6. Layout and composition
 
@@ -278,19 +308,75 @@ purposeful whitespace, and subtle dividers.
 
 ### Page roles
 
-- **Homepage:** an invitation to the community. Preserve the
-  distinctive hero and subdued Matrix background. Feature upcoming
-  events, a concise introduction to sciwork with a link to About, and
-  the existing What we build content.
+- **Homepage:** an invitation to the community; see the homepage pattern
+  below.
 - **Index pages:** provide direct, scannable access to events,
-  projects, and articles. Use lowercase page titles with the red
-  period and consistent list patterns where appropriate.
-- **Event detail:** prioritize the event title, date, time, venue,
-  registration, agenda, and readable content. The title should not
-  compete with the homepage hero in visual scale.
+  projects, and articles; see the listing patterns below.
+- **Detail pages:** prioritize readable event, article, or project
+  content. Event titles should not compete with the homepage hero in
+  visual scale.
 - **About:** explain the community, its original philosophy, and
   activities before introducing the organizers. Preserve the existing
-  organizer biographies and community photography.
+  organizer biographies and community photography. Introductory prose may
+  use the full content container. Organizer dividers run continuously
+  across the name and biography columns.
+- **404:** clearly identify the missing page and provide a useful route
+  back to the site. Follow the metadata and indexing rules in section 8.
+
+### Homepage pattern
+
+1. Lead with the distinctive hero, a clear community proposition, and
+   a relevant primary action. Keep the Matrix background subordinate
+   to readable foreground content.
+2. Feature upcoming events when available. Give each event a clear
+   title, date, concise venue, and a link to its details. Provide a
+   route to the events index rather than duplicating the full archive.
+3. Introduce sciwork briefly and link to About for the full story.
+4. Present What we build and relevant paths to projects or community
+   participation. Use real content rather than decorative placeholders.
+
+If there are no upcoming events, use a concise, truthful empty state
+and retain a useful route to the events index. Do not invent events or
+hide other homepage content to fill the space.
+
+### Index and listing patterns
+
+- Start each index with its lowercase H1 and red period. Follow with a
+  short introduction only when it helps visitors understand the page.
+- Use consistent alignment and spacing for entries. Make titles the
+  primary entry points, with secondary metadata subordinate to them.
+- On the events index, distinguish upcoming and past events with
+  explicit section labels. Show useful dates, types, and concise venue
+  names; retain access to historical events and their details.
+- On projects and blog indexes, use titles and concise descriptions or
+  relevant metadata to support scanning. Preserve authored titles and
+  avoid forcing unrelated content into identical cards.
+- Where filters or incremental loading are used, label controls and
+  expose selected and loading states. Offer a useful empty result and a
+  way to adjust or clear filters. Keep the content accessible without
+  relying on color or animation.
+
+### Detail and long-form patterns
+
+- Begin with a clear title and relevant metadata. Use a predictable
+  reading order from summary to sections and supporting information.
+- For events, keep date, time, venue, registration, and agenda easy to
+  find when provided. Show full venue and address details where useful.
+  Preserve registration links for past events as specified in section 8.
+- For articles and projects, retain authored prose, images, and useful
+  context. Use headings, lists, code, and tables according to their
+  meaning. Provide a clear route back to the related index.
+- Use a desktop TOC only where the content warrants one; follow the TOC
+  behavior in section 7.
+- Do not add empty sections, invented summaries, or decorative metadata
+  merely to make every detail page look the same.
+
+### Shared page frame
+
+Use a consistent site header, primary navigation, main content region,
+and footer. Align the page frame with the responsive container. Keep
+footer links and community destinations legible and clearly grouped.
+The frame should support page content, not compete with it.
 
 ## 7. Responsive design and navigation
 
@@ -302,7 +388,7 @@ reproducing every desktop feature on mobile.
   indicator.
 - Keep the TOC hidden on mobile and tablet using the existing desktop
   layout breakpoint. Do not introduce a collapsible, floating, or
-  replacement mobile TOC.
+  replacement mobile TOC, hide content, or disrupt heading structure.
 - Use clear section headings to support natural vertical reading on
   smaller screens.
 - Keep mobile navigation and filters simple, with accessible controls
@@ -311,6 +397,30 @@ reproducing every desktop feature on mobile.
   wrap without horizontal overflow.
 - Preserve the existing responsive layout unless a specific usability
   issue warrants a change.
+
+### Viewport behavior
+
+- At narrow widths, use a single reading column and preserve comfortable
+  side padding. Let lists and metadata stack in their natural order.
+- At wider widths, use available space for a stable content column and,
+  where appropriate, the desktop TOC. Do not stretch long-form text
+  beyond a comfortable reading measure merely to fill the viewport.
+- Size images within their containers and preserve meaningful subjects
+  when cropping. Keep controls reachable and prevent ordinary text from
+  requiring horizontal scrolling.
+- Test at the existing layout breakpoints and at intermediate widths;
+  content, not a particular device model, should determine whether a
+  layout remains usable.
+
+### Navigation and TOC behavior
+
+- The site navigation should identify the current page and remain usable
+  with keyboard and touch. A mobile menu, when present, needs a labeled
+  control and an accurate expanded state.
+- A desktop TOC should use the actual section labels and link to stable
+  heading anchors as ordinary links. Indicate the current section
+  without relying only on red; keep focus visible and do not obscure
+  the target heading.
 
 ## 8. Content and formatting
 
@@ -324,16 +434,71 @@ and casing.
   unnecessary rewriting.
 - Use `YYYY/MM/DD` for compact dates and 24-hour time for event
   metadata. Use an en dash for time ranges, for example
-  `19:00 – 21:00`.
+  `19:00 – 21:00`. Show the date and time once each; do not repeat a
+  date already included in a time range. Preserve the event's stated
+  timezone when provided.
 - Use a human-readable date on detail pages when appropriate, for
   example `Friday, December 18, 2026`.
 - Keep metadata concise and meaningful; do not remove useful
   information simply to achieve visual uniformity.
+- Preserve registration information and links regardless of event date.
+  Never infer that registration is closed from the date alone; show a
+  closed state only when the authoritative event content says so.
+- Preserve authored casing and natural-language typography in reading
+  tables. Use uppercase structural labels and monospace time or numerical
+  fields where their meaning is known, not for every header or first column.
 - Preserve authored content when refining the interface. Changes to
   content should serve a specific editorial or information
   architecture goal.
 
+### Public metadata and SEO
+
+Treat metadata and crawl resources as public-facing parts of the site.
+Generate them from the same authoritative content and production URL
+configuration as the page; do not maintain conflicting copies.
+
+Use the same title for the browser, Open Graph, and Twitter metadata:
+
+- Homepage: `sciwork`.
+- Navbar index pages and cookie policy: the lowercase page name with a
+  period, followed by ` | sciwork`, for example `events. | sciwork` and
+  `cookie policy. | sciwork`.
+- Detail pages: the exact authored MDX title, without a site suffix or
+  added topics.
+- 404 page: `Page not found`.
+
+| Resource | Requirements |
+| -------- | ------------ |
+| Browser title | Use the title convention above for each public page. |
+| Description | Use concise, factual plain text that reflects the visible page. Prefer a complete sentence when practical. Avoid markup, fabricated claims, and the same generic description on every detail page. |
+| Canonical | Provide an absolute canonical URL for each indexable public page, using its preferred production URL. Avoid query, preview, and duplicate variants unless they are the preferred URL. |
+| Open Graph | Supply appropriate `og:title`, `og:description`, `og:type`, `og:url`, and `og:image` values. Match the canonical URL and page content; use an appropriate site or page image and image alternative text. |
+| Twitter cards | Supply an appropriate `twitter:card`, title, description, and image, with image alternative text. Keep the preview consistent with the page and Open Graph metadata. |
+| Favicon | Provide a recognizable site icon with valid references and supported formats or sizes. Check its appearance in browser tabs and against light and dark backgrounds. |
+| `robots.txt` | Serve a valid production crawl policy and reference the production sitemap. Do not accidentally block public pages or treat robots rules as access control. |
+| Sitemap | Provide a valid sitemap of canonical, indexable public URLs on the production domain. Exclude redirects, error pages, and intentionally non-indexable pages. Keep it current with published content. |
+
+Social image URLs should be absolute, publicly accessible, and suitable
+for sharing. For blog details, use an existing Flickr image from the
+article when available; otherwise use the brand image `/sciworkbkg.webp`.
+Use the brand image for other pages unless a suitable page image is
+available. Provide meaningful alt text; for a blog image, describe the
+image when its content is known, or identify it as an image from the
+named post when only the image URL is available. Use `https://sciwork.dev`
+as the production origin, `website` for ordinary pages and events, `article`
+for blog posts, and `summary_large_image` for Twitter cards. Include the
+`sciwork` Open Graph site name. Give the 404 `noindex`.
+Prevent deployment previews from being indexed; canonical URLs and robots
+rules alone do not guarantee this. Verify actual previews and HTTP responses rather than
+assuming that tags alone guarantee a particular search or social result.
+Apply any deliberate indexing restrictions consistently across robots
+directives, canonical links, and sitemap inclusion.
+
 ## 9. Accessibility and interaction
+
+Target WCAG 2.2 AA for new and changed work. Use semantic HTML first;
+ARIA supplements native semantics and should not replace working
+keyboard behavior. Validate against the actual rendered interface.
 
 - Preserve semantic landmarks and logical heading order. Use the main
   landmark for the page's primary content, including the homepage
@@ -341,13 +506,43 @@ and casing.
 - Provide a skip-to-content link and clear, visible keyboard focus.
 - Ensure menus, filters, links, buttons, and desktop TOC navigation
   can be used with a keyboard and assistive technology.
-- Use meaningful labels, appropriate alternative text, and accurate
-  current, expanded, and selected states.
+- Use meaningful labels and accurate current, expanded, and selected
+  states.
 - Keep the Matrix animation subdued and respect
   `prefers-reduced-motion`. Avoid unnecessary scroll animations and
   motion.
 - Check text contrast, zoom, wrapping, touch targets, and responsive
   layouts with real content.
+
+### Practical checks
+
+- Navigate from the skip link through the header, main content, and
+  footer using only a keyboard. Focus order should follow the visual
+  reading order, and focus must not be hidden by sticky content.
+- Test menus, filters, and other stateful controls for accessible names,
+  state announcements, and predictable operation. Do not trap focus
+  except in a correctly implemented modal that provides a way to exit.
+- Associate form labels, instructions, and errors with their controls.
+  Identify errors in text and provide a useful way to correct them.
+- Give informative images meaningful alternative text and decorative
+  images empty alternative text. Do not repeat surrounding prose in
+  image descriptions without a reason.
+- Check reflow at a 320 CSS-pixel viewport and text at 200% zoom. Keep
+  content and controls available without two-dimensional scrolling,
+  except where the content itself requires it, such as a data table.
+- Use semantic tables for tabular data, not layout. Use captions when
+  needed for context and `th` with appropriate `scope` or explicit
+  associations for complex headers.
+  If horizontal scrolling is necessary, make the scroll region
+  discoverable and keyboard accessible without separating headers from
+  their data.
+- Check normal and large text contrast, control boundaries, focus
+  visibility, and non-text indicators against their actual backgrounds.
+  Aim for 44 × 44 CSS px touch targets; meet applicable WCAG 2.2 target
+  size requirements even where the larger target is not practical.
+- Respect reduced-motion settings and provide controls for moving
+  content where required. Automated checks help find issues but do not
+  replace keyboard, screen-reader, and visual review.
 
 ## 10. Implementation and review
 
@@ -355,16 +550,33 @@ Reuse existing components, Tailwind utilities, and shared semantic
 design tokens. Keep the implementation simple and avoid new
 dependencies or abstractions without a demonstrated need.
 
+### Source of truth
+
+- Authored event, project, article, and community content governs its
+  facts, language, links, and historical record. A date can determine
+  chronological grouping, but not registration closure. Do not invent
+  details, status, or metadata to satisfy a visual pattern.
+- Shared components and styles govern repeated presentation; shared
+  tokens govern reusable visual values. Prefer updating the shared
+  source over creating page-specific copies.
+- Production URL configuration governs canonical and social URLs and
+  sitemap entries. Page-specific metadata should derive from the same
+  content as the visible page, with a truthful fallback where needed.
+- This document governs design intent. If it conflicts with the actual
+  content or implementation, verify the intended change rather than
+  assuming either that the feature already exists or that the content
+  should be rewritten.
+
+### Implementation guidance
+
 - Treat the typography roles, casing conventions, semantic color
   assignments, and desktop-only TOC as shared design rules.
 - Keep numeric type sizes and spacing in a shared theme or stylesheet.
   The type scale in this document is a recommended starting point, not
   a reason to override every component individually.
-- Prefer existing Tailwind token names over arbitrary values. Use
-  semantic tokens for intentional exceptions such as Discord colors.
-- Keep SEO and social metadata accurate: descriptions should be plain
-  text, and canonical and Open Graph URLs should resolve to the
-  production domain.
+- Prefer existing Tailwind tokens and utilities over arbitrary values.
+  Reuse shared styles and components; avoid overdesign. Use semantic
+  tokens for intentional exceptions such as Discord colors.
 - Test representative homepage, index, detail, and article layouts on
   desktop and mobile before finalizing global changes.
 - Document intentional exceptions rather than silently introducing
@@ -374,5 +586,31 @@ When reviewing a change, ask whether it improves clarity, hierarchy,
 accessibility, or consistency; whether it preserves sciwork's existing
 identity; and whether the same result could be achieved with less
 visual or implementation complexity.
+
+Scope review and verification to the pages and shared components the
+change affects. Check representative pages when a shared rule changes;
+do not treat this document as a mandate to redesign unrelated pages.
+
+### Representative review checklist
+
+Use the relevant checks for the change. For shared changes, sample the
+homepage, events/projects/blog indexes, an upcoming and a past event,
+an article or project detail, and About as applicable.
+
+- [ ] Check desktop, tablet, and mobile layouts, including long titles,
+      mixed-language content, empty states, and narrow widths.
+- [ ] Check hierarchy, typography, palette, spacing, and the page's
+      intended role against the shared conventions.
+- [ ] Check navigation, focus, keyboard operation, link names, current
+      states, contrast, reduced motion, and semantic headings and tables.
+- [ ] Check event facts and registration links against their source,
+      including a past event; do not infer registration closure.
+- [ ] Inspect rendered titles, descriptions, canonical and social tags,
+      icon references, `robots.txt`, and sitemap entries when affected.
+      Verify production URLs and representative social images.
+- [ ] Check desktop TOC anchors and active state where present. Confirm
+      mobile and tablet reading works without a replacement TOC.
+- [ ] Record intentional exceptions and any checks not performed. Do
+      not expand the change into an unrelated redesign.
 
 Every design decision should serve a clear purpose.

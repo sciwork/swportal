@@ -62,6 +62,7 @@ function navigation() {
       __esModule: true,
     },
     "@/utils/date": {},
+    "@/utils/eventTime": {},
   });
   return {
     ...components,
