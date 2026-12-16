@@ -3,8 +3,12 @@
 @tailwind utilities;
 
 @layer base {
-  :target {
-    scroll-margin-top: 6rem;
+  html {
+    @apply scroll-pt-24;
+    scroll-padding-bottom: calc(var(--consent-height, 0px) + 0.5rem);
+  }
+  body {
+    padding-bottom: var(--consent-height, 0px);
   }
   :focus-visible {
     @apply outline outline-2 outline-offset-4 outline-red-500;
@@ -111,10 +115,10 @@
     @apply leading-7 md:leading-8;
   }
   .event-layout .reading :is(h1, h2) {
-    @apply mb-3 mt-9 text-[1.75rem] md:mt-12 md:text-4xl;
+    @apply mb-3 mt-9 md:mt-12;
   }
   .event-layout .reading h3 {
-    @apply mt-7 text-2xl md:text-[1.75rem];
+    @apply mt-7;
   }
   .event-layout .reading > :first-child {
     @apply mt-6 lg:mt-8;
@@ -157,7 +161,10 @@
   }
   .people,
   .projects {
-    @apply grid gap-x-12 leading-8 lg:grid-cols-[1fr_2fr];
+    @apply grid leading-8 lg:grid-cols-[1fr_2fr];
+  }
+  .projects {
+    @apply gap-x-12;
   }
   .people h2,
   .projects h2 {
@@ -165,13 +172,13 @@
   }
   .people h3,
   .people p {
-    @apply m-0 lg:border-t lg:border-neutral-300 lg:pt-7;
+    @apply m-0 lg:border-t lg:border-neutral-300;
   }
   .people h3 {
-    @apply border-t pt-6 text-3xl md:text-4xl;
+    @apply border-t pt-6 text-3xl md:text-4xl lg:pt-7;
   }
   .people p {
-    @apply pb-8 pt-3;
+    @apply pb-8 pt-3 lg:pl-12 lg:pt-7;
   }
   .projects h2 {
     @apply mb-4 mt-6 border-t border-neutral-300 pt-6 text-3xl first:mt-0 md:text-4xl;
@@ -189,9 +196,6 @@
     @apply border-t-2 border-neutral-950;
   }
   .reading th {
-    @apply bg-white font-mono text-xs uppercase tracking-widest text-neutral-600;
-  }
-  .reading td:first-child {
-    @apply font-mono text-red-700;
+    @apply bg-white text-neutral-600;
   }
 }

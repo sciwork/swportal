@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve@latest out",
+    "start": "npx serve@latest ${OUTPUTDIR:-out}",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test utils/*.test.mjs components/*.test.mjs",
     "test:integration": "make html && node --test utils/export.integration.mjs",

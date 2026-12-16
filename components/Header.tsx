@@ -59,7 +59,7 @@ export default function Header() {
     ? "events"
     : section;
   return (
-    <header className="sticky top-0 z-30 border-b border-white/15 bg-black text-white">
+    <header className={`sticky top-0 ${open ? "z-[60]" : "z-30"} border-b border-white/15 bg-black text-white`}>
       <div className="shell flex h-16 items-center justify-between md:h-20">
         <Link
           onClick={() => setOpen(false)}
@@ -72,7 +72,7 @@ export default function Header() {
         <nav
           id="navigation"
           ref={navRef}
-          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-neutral-800 bg-black px-6 py-2 md:static md:flex md:flex-row md:gap-9 md:border-0 md:p-0`}
+          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto border-b border-neutral-800 bg-black px-6 py-2 md:static md:flex md:max-h-none md:flex-row md:gap-9 md:overflow-visible md:border-0 md:p-0`}
         >
           {Object.entries(links).map(([key, label]) => (
             <Link
@@ -80,7 +80,7 @@ export default function Header() {
               href={`/${key}`}
               onClick={() => setOpen(false)}
               aria-current={current === key ? "location" : undefined}
-              className="flex min-h-14 items-center border-b border-neutral-800 font-mono text-sm font-medium text-neutral-200 no-underline last:border-0 hover:text-white aria-[current]:text-red-500 md:min-h-0 md:border-0 md:text-base"
+              className="flex min-h-14 items-center border-b border-neutral-800 font-mono text-sm font-medium text-neutral-200 no-underline last:border-0 hover:text-white aria-[current]:font-semibold aria-[current]:text-red-500 md:min-h-0 md:border-0 md:text-base"
             >
               {label}
             </Link>

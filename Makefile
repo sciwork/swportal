@@ -24,7 +24,7 @@ clean:
 	[ ! -d $(OUTPUTDIR_PATH) ] || rm -rf $(OUTPUTDIR_PATH)
 
 serve:
-	SITEURL=$(SITEURL) $(PNPM) start -p $(PORT)
+	OUTPUTDIR=$(OUTPUTDIR) SITEURL=$(SITEURL) $(PNPM) start -p $(PORT)
 
 devserver:
 	SITEURL=$(SITEURL) $(PNPM) dev -p $(PORT)

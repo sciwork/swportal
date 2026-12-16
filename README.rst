@@ -53,9 +53,7 @@ Cookie consent deployment
 =========================
 
 The cookie banner stays hidden until the production Netlify snippet loads
-``/ga-destroyer.js``. After deploying the code, replace both the CookieYes
-snippet and the existing Google Analytics snippet with this one synchronous
-snippet:
+``/ga-destroyer.js``. Use this synchronous snippet:
 
 .. code-block:: html
 
@@ -64,9 +62,9 @@ snippet:
 Do not keep a separate GA or Google Tag Manager snippet: it could send requests
 before consent. Set the production measurement ID in the Netlify snippet, not
 in the repository. The script loads GA only on page loads after the visitor
-accepts and only when a valid measurement ID is configured. Verify first-visit, accept, and reject
-behavior in production before cancelling CookieYes. Deploy previews and local
-development do not show the banner unless the snippet is explicitly injected.
+accepts and only when a valid measurement ID is configured. Verify first-visit,
+accept, and reject behavior in production. Deploy previews and local development
+do not show the banner unless the snippet is explicitly injected.
 
 Branch convention
 =================

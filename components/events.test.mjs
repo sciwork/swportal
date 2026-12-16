@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { nearestTimedEvent } from "../utils/countdown.ts";
 import { filterEvents } from "../utils/eventFilters.ts";
+import { displayEventTime } from "../utils/eventTime.ts";
 
 const require = createRequire(import.meta.url);
 const now = Date.parse("2026-01-01T00:00:00Z");
@@ -17,10 +18,30 @@ function loadComponent(name, dependencies, exportName = "default") {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const loaded = { exports: {} };
-  const resolve = (id) => dependencies[id] ?? require(id);
+  const resolve = (id) => dependencies[id] ?? (id === "@/utils/eventTime" ? { displayEventTime } : require(id));
   new Function("require", "module", "exports", code)(resolve, loaded, loaded.exports);
   return loaded.exports[exportName];
 }
+
+test("listing and detail display normalized time without changing event data", () => {
+  const EventRow = loadComponent("EventRow", {
+    "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children), __esModule: true },
+    "@/components/EventCountdown": { default: () => null, __esModule: true },
+    "@/components/ExternalLink": { default: () => null, __esModule: true },
+    "@/utils/date": { DayUtils: { from: (date) => ({ format: () => date }) } },
+  });
+  const EventHeader = loadComponent("EventNavigation", {
+    "next/link": { default: () => null, __esModule: true },
+    "@/components/RegistrationButton": { default: () => null, __esModule: true },
+    "@/utils/date": { DayUtils: { from: (date) => ({ format: () => date }) } },
+  }, "EventHeader");
+  const event = { href: "/one", date: "2026-01-02", title: "Example", type: "meetup", time: "09:00-10:00 (UTC-05:00)" };
+  const listing = renderToStaticMarkup(React.createElement(EventRow, { event }));
+  const detail = renderToStaticMarkup(React.createElement(EventHeader, { events: [event] }));
+  assert.match(listing, /09:00 – 10:00 \(UTC-05:00\)/);
+  assert.match(detail, /09:00 – 10:00 \(UTC-05:00\)/);
+  assert.equal(event.time, "09:00-10:00 (UTC-05:00)");
+});
 
 test("event detail registration and date have the same styling for all dates", () => {
   const EventHeader = loadComponent("EventNavigation", {
