@@ -240,7 +240,7 @@ export default function EventList({ events, initialDate }: EventsData) {
         >
           {limit < past.length && (
             <button
-              className="action mt-6 md:text-base"
+              className="action mt-6"
               onClick={() => setLimit(limit + pageSize)}
             >
               Load more <FontAwesomeIcon icon={faArrowDown} />

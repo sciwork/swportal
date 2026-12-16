@@ -6,6 +6,7 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import RegistrationButton from "@/components/RegistrationButton";
 import { DayUtils } from "@/utils/date";
+import { displayEventTime } from "@/utils/eventTime";
 import type { EventSummary } from "@/utils/events";
 
 export function BackToEvents({ collection }: { collection: string }) {
@@ -65,7 +66,7 @@ export function EventHeader({
                   <li>
                     <strong className="sr-only">Time</strong>
                     <span className="sr-only">: </span>
-                    {event.time}
+                    {displayEventTime(event.time)}
                   </li>
                 )}
               </ul>

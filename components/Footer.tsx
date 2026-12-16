@@ -76,7 +76,7 @@ export default function Footer() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 py-6 font-mono text-xs">
           <Link href="/cookie-policy" className="text-white no-underline hover:underline">
-            Cookie Policy
+            Cookie policy
           </Link>
           <a href="#top" className="text-white no-underline">
             Back to top <FontAwesomeIcon icon={faArrowUp} />
