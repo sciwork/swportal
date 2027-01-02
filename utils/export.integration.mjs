@@ -85,7 +85,7 @@ test("browser and social titles match the page and authored detail titles", asyn
     "blog.html": "blog. | sciwork",
     "about.html": "about. | sciwork",
     "cookie-policy.html": "cookie policy. | sciwork",
-    "scitalks/2026/1218-taipei.html": "scitalks 2026 December 18th in Taipei",
+    "scitalks/2026/1218-taipei.html": "scitalks 2026 December: No Design Background Required: Reviewing UI with apple-design-skill",
   };
   for (const [page, title] of Object.entries(titles)) {
     const head = (await readFile(`output/${page}`, "utf8")).split("</head>")[0];
