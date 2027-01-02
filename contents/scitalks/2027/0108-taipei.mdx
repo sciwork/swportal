@@ -1,46 +1,18 @@
 ---
-title: "scitalks 2027 January 8th in Taipei"
+title: "scitalks 2027 January: Building a Verifiable Data Agent"
 date: "2027-01-08"
+description: "Building a Verifiable Data Agent (柯維然)"
 eventTime: "19:00 - 21:00"
 location: "言文字｜台灣人才聚落 Emoji - Taiwan Talent Hub"
 address: "100 臺北市中正區重慶南路一段11號3樓"
 registration: "https://app.emoji.tw/e/scitalks-383c3a"
 mapUrl: "https://maps.app.goo.gl/aFdoEB3RhweCqLbQ9"
-mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3614.7!2d121.5108451!3d25.046198!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442a9378b031537%3A0x58be1ee17fe5fa49!2z6KiA5paH5a2X!5e0!3m2!1szh-TW!2stw"
 ---
 
-## Agenda
-
-<AgendaTable>
-  <AgendaTable.Row time="19:00 - 19:15">
-    <AgendaTable.Topic title="Check-in" />
-  </AgendaTable.Row>
-  <AgendaTable.Row time="19:15 - 19:25">
-    <AgendaTable.Topic title="Opening: about sciwork and tonight's theme" />
-  </AgendaTable.Row>
-  <AgendaTable.Row time="19:25 - 20:05">
-    <AgendaTable.Topic title="Talk / Speaker: 柯維然" />
-  </AgendaTable.Row>
-  <AgendaTable.Row time="20:05 - 21:00">
-    <AgendaTable.Topic title="Break and networking" />
-  </AgendaTable.Row>
-</AgendaTable>
-
-## About scitalks
-
-scitalks is sciwork's series of tech meetups. Topics include AI applications, software tools, data visualization, web technologies, high-performance computing, numerical computing, and more.
-
-Each session focuses on one topic. Speakers share real cases from their research, development, or daily work: the problem they set out to solve, why they chose their tools and methods, what went wrong during implementation, and how they found the cause and adjusted.
-
-After the talk, we'll spend an hour on networking at Sharing Tables, where attendees swap experiences and favorite tools. We'll help you find like-minded people. Whether you're new to the topic or already have hands-on experience, bring anything related you'd like to talk about!
-
-Please [contact us](#contact-us) if you have any questions.
-
-## Talk
-
-### Building a Verifiable Data Agent (打造一個可以查證的 Data Agent)
+## Building a Verifiable Data Agent
 
 - **Speaker:** 柯維然
+- [打造一個可以查證的 Data Agent (中文版)](#打造一個可以查證的-data-agent-中文版)
 
 Letting an LLM query a database directly makes for an impressive demo, but
 problems surface in real use: it joins the wrong tables and double-counts,
@@ -72,6 +44,46 @@ Finally, we'll share the current test results and the problems that remain
 unsolved. If you're interested in data agents or related topics, come and join
 the discussion!
 
+## 打造一個可以查證的 Data Agent (中文版)
+
+讓 LLM 直接查資料庫，demo 很容易驚豔，真正拿來用卻常出問題：接錯表而重複計算、用常識取代公司的定義、在流暢的文字裡編出數字。這些錯誤不會跳出錯誤訊息，只會給你一個看起來合理的答案。當 agent 開始自己拆步驟、連續查詢，前一步的小錯還會一路帶到最後的結論，使用者卻只看得到一段文字，很難判斷該不該相信。
+
+這場分享從 data agent 的常見失敗談起，介紹我開發的 Mentat，一個給資料分析 agent 使用的 harness。它的分工很清楚：agent 負責理解問題，Mentat 負責把數字算對，決定仍然由人來做。
+
+我會用實際的查詢和 demo，說明四個設計方向：
+
+1. LLM 只描述「要什麼」：公司的定義寫在領域模型，由編譯器產生 SQL。
+2. 明細資料不進入模型的上下文：agent 只拿到摘要與聚合結果，中繼結果存進工作記憶，下一步可以接著用。
+3. 結論裡的數字由系統代入：每個引用的數字都能點回它的查詢與來源。
+4. 以小模型為設計對象：靠工具、錯誤訊息與警告引導，讓地端小模型也能穩定完成分析。
+
+最後會分享目前的實測結果，以及還沒解決的問題。如果你對 data agent 或相關主題有興趣，歡迎一起來交流！
+
+## Agenda
+
+<AgendaTable>
+  <AgendaTable.Row time="19:00 - 19:15">
+    <AgendaTable.Topic title="Check-in" />
+  </AgendaTable.Row>
+  <AgendaTable.Row time="19:15 - 19:25">
+    <AgendaTable.Topic title="Opening" />
+  </AgendaTable.Row>
+  <AgendaTable.Row time="19:25 - 20:05">
+    <AgendaTable.Topic title="Building a Verifiable Data Agent / Speaker: 柯維然" />
+  </AgendaTable.Row>
+  <AgendaTable.Row time="20:05 - 21:00">
+    <AgendaTable.Topic title="Networking and Roundtable" />
+  </AgendaTable.Row>
+</AgendaTable>
+
+## Venue
+
+[言文字｜台灣人才聚落 Emoji - Taiwan Talent Hub (100 臺北市中正區重慶南路一段11號3樓)](https://maps.app.goo.gl/aFdoEB3RhweCqLbQ9)
+
+<div id="venue-map">
+  <Map src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3614.7!2d121.5108451!3d25.046198!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442a9378b031537%3A0x58be1ee17fe5fa49!2z6KiA5paH5a2X!5e0!3m2!1szh-TW!2stw" />
+</div>
+
 ## Getting There
 
 The venue is diagonally across from **Exit Z10** of the Taipei Main Station
@@ -79,3 +91,13 @@ underground mall.
 
 Once you arrive at the building, please proceed to the **3rd floor**. The
 session will be held in **Stay Square (等等空間)**.
+
+## About scitalks
+
+scitalks is sciwork's series of tech meetups. Topics include AI applications, software tools, data visualization, web technologies, high-performance computing, numerical computing, and more.
+
+Each session focuses on one topic. Speakers share real cases from their research, development, or daily work: the problem they set out to solve, why they chose their tools and methods, what went wrong during implementation, and how they found the cause and adjusted.
+
+After the talk, we'll spend an hour on networking at Sharing Tables, where attendees swap experiences and favorite tools. We'll help you find like-minded people. Whether you're new to the topic or already have hands-on experience, bring anything related you'd like to talk about!
+
+Please [contact us](#contact-us) if you have any questions.
