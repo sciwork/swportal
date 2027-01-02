@@ -84,11 +84,16 @@ alone appears in the header. Link to these IDs instead of repeating
 the headings, registration button, or map in MDX.
 
 For scitalks, title the event `scitalks YYYY Month: Talk title` and order
-the MDX sections as Talk, Agenda, Venue, Getting There, About scitalks.
-The generated Venue is always last, so write `## Venue` with the map link
-and `<Map>` in MDX instead; this turns off the generated one. In Talk, put
-the English description first, followed by the Chinese one. In Agenda,
-label the talk `Talk title / Speaker: Name`.
+the MDX sections as the talk, Agenda, Venue, Getting There, About
+scitalks. The generated Venue is always last, so write `## Venue` with the
+map link and `<Map>` in MDX instead; this turns off the generated one. In
+Agenda, label the talk `Talk title / Speaker: Name`.
+
+Use the talk title as the `##` heading, without a separate `## Talk`. Put
+the English description first and the Chinese one under
+`## 講題 (中文版)`, and link to that heading right below the speaker.
+Set `description` to `Talk title (Speaker)` so that search results and
+link previews still name the talk.
 
 Keep `## Agenda` and `AgendaTable` only in the MDX body. Keep
 introductions, Discord instructions, talk details, projects, and
