@@ -35,8 +35,8 @@ The body is optional:
 
 ```mdx
 ---
-title: "scitalks 2026 December 18th in Taipei"
-date: "2026-12-18"
+title: "scitalks 2027 January: Building a Verifiable Data Agent"
+date: "2027-01-08"
 ---
 ```
 
@@ -82,6 +82,13 @@ The template displays Date (`#date`) and generates Sign Up
 corresponding data is present. Venue requires an address or map; a location
 alone appears in the header. Link to these IDs instead of repeating
 the headings, registration button, or map in MDX.
+
+For scitalks, title the event `scitalks YYYY Month: Talk title` and order
+the MDX sections as Talk, Agenda, Venue, Getting There, About scitalks.
+The generated Venue is always last, so write `## Venue` with the map link
+and `<Map>` in MDX instead; this turns off the generated one. In Talk, put
+the English description first, followed by the Chinese one. In Agenda,
+label the talk `Talk title / Speaker: Name`.
 
 Keep `## Agenda` and `AgendaTable` only in the MDX body. Keep
 introductions, Discord instructions, talk details, projects, and
@@ -181,8 +188,8 @@ Key points about using AgendaTable:
   bilingual address
 - [Sprint](sprint/2026/11-taipei.mdx): project list and venue link for
   swmailer
-- [Scitalks](scitalks/2026/1218-taipei.mdx): speaker details and
-  directions
+- [Scitalks](scitalks/2027/0108-taipei.mdx): bilingual talk description
+  and directions
 
 ## Preview And Submit
 
